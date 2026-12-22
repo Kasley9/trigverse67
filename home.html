@@ -27,6 +27,33 @@ button:disabled{opacity:.5;cursor:default}
 .play{font-size:24px;padding:18px;background:#2f7d32;border-color:#1b4d1e}
 p{margin:8px 0;line-height:1.6}
 
+/* ---------- บทเรียนและโจทย์ ---------- */
+.level { margin: 16px 0 6px; text-align: left; color: #773414; }
+.chapter { display: flex; align-items: center; gap: 10px; width: 100%; margin: 6px 0; padding: 10px 12px; background: #fff; border: 2px solid #eadbc4; color: #3b2110; text-align: left; }
+.chapter b { flex: 0 0 32px; height: 32px; border-radius: 50%; background: #773414; color: #fff; line-height: 32px; text-align: center; }
+.chapter span { flex: 1; min-width: 0; line-height: 1.35; }
+.chapter small { display: block; color: #2f7d32; }
+.chapter i { font-size: 13px; font-style: normal; white-space: nowrap; }
+.chapter.next { border-color: #2f7d32; background: #f1f8e9; }
+.chapter.next b { background: #2f7d32; }
+.lesson { text-align: left; }
+.lesson p { margin: 8px 0; }
+.formula { margin: 8px 0; padding: 10px 12px; background: #f6e3c5; border-radius: 12px; font-size: 17px; line-height: 1.5; text-align: center; }
+.lesson table { width: 100%; margin: 10px 0; background: #fff; border-collapse: collapse; text-align: center; }
+.lesson th, .lesson td { padding: 7px 3px; border: 1px solid #eadbc4; }
+.lesson th { background: #773414; color: #fff; }
+.figure { display: block; width: 100%; max-width: 320px; margin: 8px auto; background: #fff; border-radius: 14px; fill: none; stroke: #773414; stroke-width: 2; stroke-linejoin: round; }
+.figure .shape { fill: #fdebc8; }
+.figure .accent { stroke: #2f7d32; stroke-width: 3; }
+.figure text { fill: #3b2110; stroke: none; font-size: 14px; text-anchor: middle; }
+.wide.play { font-size: 18px; padding: 14px; }
+.answer.correct { background: #2f7d32; border-color: #1b4d1e; opacity: 1; }
+.answer.wrong { background: #c62828; border-color: #7f1717; opacity: 1; }
+#result p { padding: 10px 12px; background: #fff; border: 2px solid #eadbc4; border-radius: 14px; }
+.progress { color: #8a6a4d; }
+.big-stars { font-size: 36px; }
+.boss { font-size: 70px; line-height: 1.2; }
+
 /* ---------- หน้าจอมือถือ ---------- */
 @media (max-width: 600px) {
   /* รูปพื้นหลังอยู่กับที่เวลาเลื่อนหน้า */
@@ -75,6 +102,7 @@ p{margin:8px 0;line-height:1.6}
 }
 </style></head><body>
 <script src="trigverse-api.js"></script>
+<script src="trig-content.js"></script>
 <script>if(!isLoggedIn())location.replace(LOGIN_PAGE)</script>
 <header id="top"><div id="who" hidden><b></b><br><span></span> ✏️</div><div id="right"><div id="bar"></div><button id="gear" hidden aria-label="ตั้งค่า" onclick="settings()">⚙️</button></div></header><main id="app"></main>
 <script>
@@ -88,9 +116,10 @@ function show(html,room){
   $('who').hidden=true;$('gear').hidden=true;
   localStorage.setItem(KEY,JSON.stringify(s));
   document.body.className=room?'room':'';
-  $('bar').innerHTML=`<span>${'❤️'.repeat(s.hearts)+'🤍'.repeat(5-s.hearts)}</span><span>🪙 ${s.coins}</span>`;
+  updateBar();
   $('app').innerHTML=html;
 }
+function updateBar(){$('bar').innerHTML=`<span>${'❤️'.repeat(s.hearts)+'🤍'.repeat(5-s.hearts)}</span><span>🪙 ${s.coins}</span>`}
 const back=(f='home')=>`<button onclick="${f}()">กลับ</button>`;
 function home(){showName();show(`${hero()}<div class="menu"><button onclick="page=0;dress()">👕 แต่งตัว</button><button class="play" onclick="modes()">▶ เล่น</button><button onclick="shop()">🛒 ร้านค้า</button></div>`)}
 function modes(){show(`<div class="box"><h2>เลือกโหมดเกม</h2>
@@ -99,56 +128,232 @@ function modes(){show(`<div class="box"><h2>เลือกโหมดเกม
 <button class="wide" onclick="heal()">📖 เก็บเลือด</button>
 <button class="wide" onclick="cannon()">🎯 ยิงมุม</button>${back()}</div>`)}
 
-const CH=[
-{name:'บทที่ 1 อัตราส่วนตรีโกณ',text:'ในสามเหลี่ยมมุมฉาก sin = ข้าม/ฉาก, cos = ชิด/ฉาก, tan = ข้าม/ชิด',q:[['ข้าม 3 ฉาก 5 แล้ว sin θ เท่าไร','3/5','4/5','3/4'],['ชิด 4 ฉาก 5 แล้ว cos θ เท่าไร','4/5','3/5','5/4'],['ข้าม 3 ชิด 4 แล้ว tan θ เท่าไร','3/4','4/3','3/5']]},
-{name:'บทที่ 2 มุมพิเศษ',text:'sin 30° = 1/2, sin 45° = √2/2, sin 60° = √3/2 ส่วน cos จะกลับลำดับกัน และ tan 45° = 1',q:[['sin 30° =','1/2','√3/2','1'],['cos 60° =','1/2','√3/2','√2/2'],['tan 45° =','1','0','√3']]},
-{name:'บทที่ 3 เอกลักษณ์และเรเดียน',text:'sin²θ + cos²θ = 1, tan θ = sin θ / cos θ และ 180° = π เรเดียน',q:[['sin²θ + cos²θ =','1','0','tan²θ'],['90° เท่ากับกี่เรเดียน','π/2','π','π/4'],['sin θ / cos θ =','tan θ','cot θ','sec θ']]}];
+/* ---------- บทเรียนและโจทย์ (เนื้อหาอยู่ใน trig-content.js) ---------- */
+const QUESTIONS_PER_ROUND = 8;
+const HEAL_SECONDS = 20;
+s.stars = s.stars || {}; // ดาวที่ได้ในแต่ละบท เช่น { ratios: 3 }
 
-// ข้อแรกในแต่ละชุดคือคำตอบที่ถูก แล้วสลับตำแหน่งตอนแสดง
-function ask(q,head,done,sec){
-  const opts=q.slice(1).sort(()=>Math.random()-.5);
-  show(`<div class="box">${head}<h3>${q[0]}</h3><p id="t"></p>${s.hint>0?`<button id="hint">💡 ตัดข้อผิด (${s.hint})</button>`:''}${opts.map(o=>`<button class="wide">${o}</button>`).join('')}${back('modes')}</div>`);
-  const end=ok=>{
-    const gain=ok&&s.x2>0?20:10;
-    if(ok){s.coins+=gain;if(s.x2>0)s.x2--}
-    else if(s.shield)s.shield--;
-    else s.hearts--;
-    alert(ok?'ถูกต้อง! +'+gain+' 🪙':'ผิด คำตอบคือ '+q[1]);
-    done(ok);
-  };
-  opts.forEach((o,i)=>document.querySelectorAll('.wide')[i].onclick=()=>end(o===q[1]));
-  const h=s.hint>0&&$('hint');
-  if(h)h.onclick=()=>{document.querySelectorAll('.wide')[opts.findIndex(o=>o!==q[1])].disabled=true;s.hint--;h.disabled=true;localStorage.setItem(KEY,JSON.stringify(s))};
-  if(sec){let left=sec;const tick=()=>{$('t').textContent='⏱ '+left+' วินาที';if(left--<=0){clearInterval(timer);end(false)}};tick();timer=setInterval(tick,1000)}
-}
-function noHearts(){if(s.hearts>0)return false;show(`<div class="box"><h2>หัวใจหมดแล้ว</h2><p>อ่านเนื้อหาในโหมดเก็บเลือดเพื่อเพิ่มหัวใจ</p><button onclick="heal()">ไปเก็บเลือด</button> ${back('modes')}</div>`);return true}
+const shuffle = list => {
+  const result = [...list];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+};
+const starText = count => '⭐'.repeat(count) + '☆'.repeat(3 - count);
 
-function adventure(){
-  if(noHearts())return;
-  const c=CH[Math.min(s.level,CH.length)-1];let i=0;
-  const next=()=>{
-    if(noHearts())return;
-    if(i>=c.q.length){s.level=s.level%CH.length+1;return show(`<div class="box"><h2>ผ่าน${c.name}</h2><button onclick="adventure()">บทต่อไป</button> ${back('modes')}</div>`)}
-    ask(c.q[i],`<h2>${c.name}</h2>`,ok=>{if(ok)i++;next()});
-  };
-  show(`<div class="box"><h2>${c.name}</h2><p>${c.text}</p><button id="go">ทำโจทย์</button> ${back('modes')}</div>`);
-  $('go').onclick=next;
+// รายการบททั้งหมด แบ่งตามระดับ (openChapter คือชื่อฟังก์ชันที่เรียกเมื่อกดเลือกบท)
+function chapterList(openChapter) {
+  const nextIndex = CHAPTERS.findIndex(chapter => !s.stars[chapter.id]);
+  return LEVELS.map((level, levelIndex) => {
+    const items = CHAPTERS.map((chapter, index) => {
+      if (chapter.level !== levelIndex) return '';
+      const label = index === nextIndex ? '<small>แนะนำบทนี้</small>' : '';
+      return `<button class="chapter${label ? ' next' : ''}" onclick="${openChapter}(${index})">
+        <b>${index + 1}</b><span>${chapter.name}${label}</span><i>${starText(s.stars[chapter.id] || 0)}</i></button>`;
+    });
+    return `<h3 class="level">${level.name}</h3>${items.join('')}`;
+  }).join('');
 }
-function boss(){
-  if(noHearts())return;
-  let hp=5;const all=CH.flatMap(c=>c.q);
-  const next=()=>{
-    if(noHearts())return;
-    if(hp<=0){s.coins+=50;return show(`<div class="box"><h2>ชนะบอสแล้ว! +50 🪙</h2>${back('modes')}</div>`)}
-    ask(all[Math.random()*all.length|0],`<div style="font-size:70px">🐲</div><p>เลือดบอส ${'🟥'.repeat(hp)}</p>`,ok=>{if(ok)hp--;next()},15+s.time*5);
+
+function tableHtml(rows) {
+  const [head, ...body] = rows;
+  const row = (cells, tag) => `<tr>${cells.map(cell => `<${tag}>${cell}</${tag}>`).join('')}</tr>`;
+  return `<table>${row(head, 'th')}${body.map(cells => row(cells, 'td')).join('')}</table>`;
+}
+
+function lessonHtml(chapter) {
+  const figure = chapter.figure ? `<svg class="figure" viewBox="0 0 270 160">${FIGURES[chapter.figure]}</svg>` : '';
+  const lines = chapter.lesson.map(line => {
+    if (line.startsWith('=')) return `<div class="formula">${line.slice(1)}</div>`;
+    if (line.startsWith('#')) return tableHtml(TABLES[line.slice(1)]);
+    return `<p>${line}</p>`;
+  });
+  return `<div class="lesson">${figure}${lines.join('')}</div>`;
+}
+
+// แสดงโจทย์ 1 ข้อ แล้วเรียก done(ตอบถูกหรือไม่) เมื่อกดไปต่อ
+function ask(question, head, done, seconds) {
+  const [text, answer, , , , explanation] = question;
+  show(`<div class="box">${head}<h3>${text}</h3><p id="t"></p>
+    ${s.hint > 0 ? `<button id="hint">💡 ตัดข้อผิด (${s.hint})</button>` : ''}
+    ${shuffle(question.slice(1, 5)).map(option => `<button class="wide answer">${option}</button>`).join('')}
+    <div id="result"></div>${back('modes')}</div>`);
+  window.scrollTo(0, 0);
+  const buttons = [...document.querySelectorAll('.answer')];
+
+  // ตรวจคำตอบ ให้รางวัลหรือหักหัวใจ แล้วบอกวิธีคิด (picked เป็น null เมื่อหมดเวลา)
+  const finish = picked => {
+    clearInterval(timer);
+    const isCorrect = picked === answer;
+    let message;
+    if (isCorrect) {
+      const coins = s.x2 > 0 ? 20 : 10;
+      if (s.x2 > 0) s.x2--;
+      s.coins += coins;
+      message = `✅ ถูกต้อง! +${coins} 🪙`;
+    } else {
+      const reason = picked === null ? '⏱ หมดเวลา' : '❌ ยังไม่ถูก';
+      message = s.shield > 0 ? `${reason} โล่ช่วยกันหัวใจไว้` : `${reason} เสีย ❤️ 1 ดวง`;
+      if (s.shield > 0) s.shield--;
+      else s.hearts--;
+    }
+    localStorage.setItem(KEY, JSON.stringify(s));
+    updateBar();
+
+    buttons.forEach(button => {
+      button.disabled = true;
+      if (button.textContent === answer) button.classList.add('correct');
+      else if (button.textContent === picked) button.classList.add('wrong');
+    });
+    if ($('hint')) $('hint').disabled = true;
+    $('result').innerHTML = `<p><b>${message}</b><br>วิธีคิด: ${explanation}</p><button id="next">ต่อไป ▶</button>`;
+    $('next').onclick = () => done(isCorrect);
+    $('next').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
+  buttons.forEach(button => { button.onclick = () => finish(button.textContent); });
+
+  if ($('hint')) {
+    $('hint').onclick = () => {
+      buttons.find(button => button.textContent !== answer).disabled = true;
+      s.hint--;
+      $('hint').disabled = true;
+      localStorage.setItem(KEY, JSON.stringify(s));
+    };
+  }
+
+  if (seconds) {
+    let left = seconds;
+    const tick = () => {
+      $('t').textContent = `⏱ ${left} วินาที`;
+      if (left <= 0) finish(null);
+      left--;
+    };
+    tick();
+    timer = setInterval(tick, 1000);
+  }
+}
+
+function noHearts() {
+  if (s.hearts > 0) return false;
+  show(`<div class="box"><h2>หัวใจหมดแล้ว</h2><p>อ่านเนื้อหาในโหมดเก็บเลือดเพื่อเพิ่มหัวใจ</p><button onclick="heal()">ไปเก็บเลือด</button> ${back('modes')}</div>`);
+  return true;
+}
+
+/* ---------- โหมดผจญภัย: เลือกบท → อ่านเนื้อหา → ทำโจทย์ ---------- */
+function adventure() {
+  show(`<div class="box"><h2>🗺️ เลือกบท</h2><p>เรียงจากง่ายไปยาก เลือกเล่นบทไหนก่อนก็ได้</p>${chapterList('openLesson')}${back('modes')}</div>`);
+  window.scrollTo(0, 0);
+}
+
+function openLesson(index) {
+  const chapter = CHAPTERS[index];
+  show(`<div class="box"><h2>บทที่ ${index + 1} ${chapter.name}</h2>${lessonHtml(chapter)}
+    <button class="wide play" onclick="playChapter(${index})">✏️ ทำโจทย์ ${QUESTIONS_PER_ROUND} ข้อ</button>${back('adventure')}</div>`);
+  window.scrollTo(0, 0);
+}
+
+function playChapter(index) {
+  const chapter = CHAPTERS[index];
+  // สุ่มข้อ แล้วเรียงกลับตามลำดับในบท จึงเริ่มจากข้อง่ายไปข้อยากเสมอ
+  const queue = shuffle(chapter.questions.map((_, i) => i))
+    .slice(0, QUESTIONS_PER_ROUND)
+    .sort((a, b) => a - b)
+    .map(i => chapter.questions[i]);
+  let solved = 0;
+  let mistakes = 0;
+
+  const next = () => {
+    if (noHearts()) return;
+    if (!queue.length) {
+      finishChapter(index, mistakes);
+      return;
+    }
+    const question = queue.shift();
+    const head = `<p class="progress">บทที่ ${index + 1} · ผ่านแล้ว ${solved}/${QUESTIONS_PER_ROUND} ข้อ</p>`;
+    ask(question, head, isCorrect => {
+      if (isCorrect) {
+        solved++;
+      } else {
+        mistakes++;
+        queue.push(question); // ข้อที่ผิดจะกลับมาให้ลองใหม่ตอนท้าย
+      }
+      next();
+    });
   };
   next();
 }
-function heal(){
-  show(`<div class="box"><h2>เก็บเลือด</h2>${CH.map(c=>`<p><b>${c.name}</b><br>${c.text}</p>`).join('')}<button id="h" disabled></button> ${back('modes')}</div>`);
-  if(s.hearts>=5){$('h').textContent='หัวใจเต็มแล้ว';return}
-  let left=20;const tick=()=>{const b=$('h');b.textContent=left>0?`อ่านอีก ${left--} วินาที`:'รับ ❤️ +1';if(b.textContent.startsWith('รับ')){clearInterval(timer);b.disabled=false;b.onclick=()=>{s.hearts++;heal()}}};
-  tick();timer=setInterval(tick,1000);
+
+function finishChapter(index, mistakes) {
+  const chapter = CHAPTERS[index];
+  const stars = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
+  s.stars[chapter.id] = Math.max(stars, s.stars[chapter.id] || 0); // เก็บดาวที่ดีที่สุด
+  const nextButton = index + 1 < CHAPTERS.length ? `<button class="wide play" onclick="openLesson(${index + 1})">บทต่อไป ▶</button>` : '<p>🏆 นี่คือบทสุดท้ายแล้ว เก่งมาก!</p>';
+  show(`<div class="box"><h2>ผ่านบทที่ ${index + 1} แล้ว!</h2><p class="big-stars">${starText(stars)}</p><p>ตอบผิด ${mistakes} ครั้ง</p>
+    ${nextButton}<button class="wide" onclick="playChapter(${index})">🔁 เล่นบทนี้อีกครั้ง</button>${back('adventure')}</div>`);
+}
+
+/* ---------- โหมดสู้บอส: ถามจากบทที่ผ่านแล้ว ถ้ายังไม่ผ่านบทใดเลยใช้ 3 บทแรก ---------- */
+function boss() {
+  if (noHearts()) return;
+  const passed = CHAPTERS.filter(chapter => s.stars[chapter.id]);
+  const pool = passed.length ? passed : CHAPTERS.slice(0, 3);
+  let hp = 5;
+  let lastQuestion = null;
+
+  const next = () => {
+    if (noHearts()) return;
+    if (hp <= 0) {
+      s.coins += 50;
+      show(`<div class="box"><h2>ชนะบอสแล้ว! +50 🪙</h2><button onclick="boss()">สู้อีกครั้ง</button> ${back('modes')}</div>`);
+      return;
+    }
+    const chapter = shuffle(pool)[0];
+    const question = shuffle(chapter.questions).find(item => item !== lastQuestion);
+    lastQuestion = question;
+    const head = `<div class="boss">🐲</div><p>เลือดบอส ${'🟥'.repeat(hp)}</p>`;
+    ask(question, head, isCorrect => {
+      if (isCorrect) hp--;
+      next();
+    }, LEVELS[chapter.level].seconds + s.time * 5);
+  };
+  next();
+}
+
+/* ---------- โหมดเก็บเลือด: เลือกบทมาอ่านแล้วรับหัวใจ ---------- */
+function heal() {
+  show(`<div class="box"><h2>📖 เก็บเลือด</h2><p>เลือกบทมาอ่าน ${HEAL_SECONDS} วินาที รับ ❤️ 1 ดวง</p>${chapterList('readLesson')}${back('modes')}</div>`);
+  window.scrollTo(0, 0);
+}
+
+function readLesson(index) {
+  const chapter = CHAPTERS[index];
+  show(`<div class="box"><h2>บทที่ ${index + 1} ${chapter.name}</h2>${lessonHtml(chapter)}<button id="h" class="wide" disabled></button>${back('heal')}</div>`);
+  window.scrollTo(0, 0);
+  const button = $('h');
+  if (s.hearts >= 5) {
+    button.textContent = 'หัวใจเต็มแล้ว';
+    return;
+  }
+
+  let left = HEAL_SECONDS;
+  const tick = () => {
+    if (left > 0) {
+      button.textContent = `อ่านอีก ${left} วินาที`;
+      left--;
+      return;
+    }
+    clearInterval(timer);
+    button.textContent = 'รับ ❤️ +1';
+    button.disabled = false;
+    button.onclick = () => {
+      s.hearts = Math.min(5, s.hearts + 1);
+      readLesson(index);
+    };
+  };
+  tick();
+  timer = setInterval(tick, 1000);
 }
 
 // โหมดยิงมุม: ระยะตก = 100 × sin(2θ) เมตร
