@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>สร้างบัญชีใหม่</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500&family=Prompt:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-image: url('Untitled design 2.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Prompt', sans-serif;
+    padding: 24px;
+  }
+  .card-box {
+    background-color: #f1eed1;
+    border: 3px solid #773414;
+    border-radius: 24px;
+    width: 100%;
+    max-width: 480px;
+    padding: 36px 32px;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  }
+  .signup-container { width: 100%; max-width: 400px; margin: 0 auto; }
+  h1 {
+    font-family: 'Kanit', sans-serif;
+    font-size: 32px;
+    font-weight: 500;
+    margin-bottom: 30px;
+    color: #bb9a79; 
+    -webkit-text-stroke: 1px #41260d;
+  }
+  .form-group { margin-bottom: 16px; }
+  .row { display: flex; gap: 12px; }
+  .row .form-group { flex: 1; margin-bottom: 0; }
+  input[type="text"], input[type="email"], input[type="password"], select {
+    width: 100%;
+    padding: 12px 16px;
+    font-family: 'Prompt', sans-serif;
+    font-size: 14px;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #8e8e8e;
+    border-radius: 25px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input:focus, select:focus { border-color: #333; }
+  .dob-label { font-size: 13px; margin-bottom: 8px; margin-left: 4px; display: block; text-align: left; }
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 12px;
+    padding-right: 30px;
+  }
+  .btn-container {
+    margin-top: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .btn-submit {
+    background: #ffffff;
+    border: 1px solid #8e8e8e;
+    border-radius: 25px;
+    padding: 10px 30px;
+    font-family: 'Prompt', sans-serif;
+    font-size: 15px;
+    color: #1a1a1a;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-submit:hover {
+    background: #773414;
+    color: #ffffff;
+    border-color: #773414;
+  }
+  .link-back { font-size: 13px; color: #1a1a1a; text-decoration: underline; }
+
+  /* หน้าจอมือถือ (ตัวอักษร 16px กัน iPhone ซูมหน้าเองตอนพิมพ์) */
+  @media (max-width: 600px) {
+    body { padding: 16px; }
+    .card-box { padding: 28px 18px; }
+    .row { gap: 8px; }
+    .row > * { min-width: 0 !important; }
+    input[type="text"], input[type="email"], input[type="password"], select { font-size: 16px; }
+    select { padding: 12px 20px 12px 10px; background-position: right 7px center; }
+    #dobDay { flex: 1 !important; }
+    #dobMonth { flex: 1.6 !important; }
+    #dobYear { flex: 1.3 !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="card-box">
+    <div class="signup-container">
+      <h1>สร้างบัญชีใหม่</h1>
+
+      <form id="signupForm">
+        <!-- แถว: ชื่อ - นามสกุล -->
+        <div class="row form-group">
+          <div class="form-group">
+            <input type="text" id="firstName" placeholder="ชื่อ" required>
+          </div>
+          <div class="form-group">
+            <input type="text" id="lastName" placeholder="นามสกุล" required>
+          </div>
+        </div>
+
+        <!-- ส่วน: วัน/เดือน/ปี -->
+        <div class="form-group" style="margin-bottom: 24px; margin-top: 8px;">
+          <label class="dob-label">วัน/เดือน/ปี</label>
+          <div class="row">
+            <select id="dobDay" required style="flex: 1.2;">
+              <option value="" disabled selected hidden>วัน</option>
+              <script>document.write(Array.from({length:31},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join(''))</script>
+            </select>
+            
+            <select id="dobMonth" required style="flex: 1.8; min-width: 120px;">
+              <option value="" disabled selected hidden>เดือน</option>
+              <option>มกราคม</option><option>กุมภาพันธ์</option><option>มีนาคม</option>
+              <option>เมษายน</option><option>พฤษภาคม</option><option>มิถุนายน</option>
+              <option>กรกฎาคม</option><option>สิงหาคม</option><option>กันยายน</option>
+              <option>ตุลาคม</option><option>พฤศจิกายน</option><option>ธันวาคม</option>
+            </select>
+
+            <select id="dobYear" required style="flex: 1;">
+              <option value="" disabled selected hidden>ปี พ.ศ.</option>
+              <script>document.write(Array.from({length:80},(_,i)=>`<option value="${2568-i}">${2568-i}</option>`).join(''))</script>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <input type="text" id="username" placeholder="ตั้งชื่อผู้ใช้" required>
+        </div>
+        <div class="form-group">
+          <input type="email" id="email" placeholder="อีเมล" required>
+        </div>
+        <div class="form-group">
+          <input type="password" id="password" placeholder="รหัสผ่าน (อย่างน้อย 8 ตัว)" minlength="8" required>
+        </div>
+        <div class="form-group">
+          <input type="password" id="confirmPassword" placeholder="ยืนยันรหัสผ่าน" required>
+        </div>
+
+        <div class="btn-container">
+          <button type="submit" class="btn-submit">สร้างบัญชีใหม่</button>
+          <a href="Trigverse login.html" class="link-back">กลับไปยังหน้าเข้าสู่ระบบ</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="trigverse-api.js"></script>
+  <script>
+    document.getElementById('signupForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const firstName = document.getElementById('firstName').value.trim();
+      const lastName = document.getElementById('lastName').value.trim();
+      const dob = `${document.getElementById('dobDay').value} ${document.getElementById('dobMonth').value} ${document.getElementById('dobYear').value}`;
+      const username = document.getElementById('username').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+
+      if (password !== confirmPassword) {
+        alert('รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน กรุณากรอกใหม่');
+        return;
+      }
+
+      // ส่งข้อมูลไปสร้างบัญชีใน Google Sheet
+      try {
+        await withBusyButton(e.target.querySelector('.btn-submit'), 'กำลังสร้างบัญชี...', () =>
+          callApi('register', { firstName, lastName, dob, username, email, password })
+        );
+        alert('สร้างบัญชีสำเร็จ! กรุณาเข้าสู่ระบบ');
+        window.location.href = LOGIN_PAGE;
+      } catch (error) {
+        alert(error.message);
+      }
+    });
+  </script>
+</body>
+</html>

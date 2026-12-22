@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trigverse 67 — เข้าสู่ระบบ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Noto+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fbfbfa;
+    --frame: #773414;
+    --ink: #1c1c1c;
+    --field-bg: #ffffff;
+    --field-border: #d8d5cd;
+    --muted: #8a8a86;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-image: url('Untitled design.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Noto Sans Thai', sans-serif;
+    padding: 24px;
+  }
+  .phone {
+    width: 360px;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 10px;
+  }
+  .brand { text-align: center; margin-bottom: 6px; }
+  .brand h1 {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 34px;
+    line-height: 1;
+    margin: 0;
+    color: #d4a373; 
+    -webkit-text-stroke: 2px #4a2c11;
+    text-shadow: 0 1px 0 rgb(255, 255, 255);
+    filter: drop-shadow(0 2px 1px rgba(0,0,0,0.25));
+  }
+  .brand p { margin: 6px 0 0; font-size: 14px; color: #ffffff; }
+  form { margin-top: 44px; display: flex; flex-direction: column; gap: 14px; }
+  .field input {
+    width: 100%;
+    background: #ffffff;
+    border: 1px solid var(--field-border);
+    border-radius: 999px;
+    padding: 13px 18px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--ink);
+    outline: none;
+  }
+  .field input::placeholder { color: var(--muted); }
+  
+  /* สไตล์ปุ่มเข้าสู่ระบบ */
+  .login-btn {
+    margin-top: 6px;
+    background: #773414;
+    border: 1px solid #4a2c11;
+    border-radius: 999px;
+    padding: 13px 24px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+  .login-btn:hover { background: #5a250c; }
+  .login-btn:active { transform: scale(0.98); }
+
+  .forgot { text-align: center; margin-top: 18px; }
+  .forgot a { font-size: 13px; color: var(--ink); text-decoration: underline; }
+  .create-btn {
+    margin: 14px auto 0;
+    background: #ffffff;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    padding: 10px 24px;
+    font-family: inherit;
+    font-size: 13.5px;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .create-btn:hover { background: var(--ink); color: #fff; }
+  .view { width: 100%; }
+
+  /* หน้าจอมือถือ (ตัวอักษร 16px กัน iPhone ซูมหน้าเองตอนพิมพ์) */
+  @media (max-width: 600px) {
+    .field input { font-size: 16px; }
+    .forgot a { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div class="view" id="loginView">
+      <div class="brand">
+        <h1>Trigverse 67</h1>
+        <p>โลกของตรีโกณ</p>
+      </div>
+
+      <form id="loginForm">
+        <div class="field">
+          <input type="text" id="username" placeholder="ชื่อผู้ใช้หรืออีเมล" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <input type="password" id="password" placeholder="รหัสผ่าน" autocomplete="current-password" required>
+        </div>
+        <!-- ปุ่มเข้าสู่ระบบที่เพิ่มเข้ามา -->
+        <button type="submit" class="login-btn">เข้าสู่ระบบ</button>
+      </form>
+
+      <div class="forgot">
+        <a href="ลืมรหัสผ่าน.html">ลืมรหัสผ่าน</a>
+      </div>
+      
+      <div style="text-align: center; margin-top: 14px;">
+        <a href="สร้างบัญชีใหม่.html">
+          <button type="button" class="create-btn" id="goSignup">สร้างบัญชีใหม่</button>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="trigverse-api.js"></script>
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+
+      // ตรวจชื่อผู้ใช้และรหัสผ่านกับ Google Sheet จึงเข้าได้จากทุกเครื่อง
+      try {
+        await withBusyButton(e.target.querySelector('.login-btn'), 'กำลังเข้าสู่ระบบ...', () =>
+          loginAccount(username, password)
+        );
+        window.location.href = 'home.html';
+      } catch (error) {
+        alert(error.message);
+      }
+    });
+  </script>
+</body>
+</html>

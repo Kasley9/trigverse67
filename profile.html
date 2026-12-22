@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trigverse 67 — บัญชีของฉัน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background-image: url('download.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Prompt', sans-serif;
+    padding: 24px;
+    flex-direction: column;
+  }
+  .main-card {
+    background-color: #fdf8ee;
+    border: 3px solid #773414;
+    border-radius: 24px;
+    width: 100%;
+    max-width: 480px;
+    padding: 36px 32px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+  }
+  .header { text-align: center; margin-bottom: 24px; }
+  .header h1 {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 28px;
+    color: #d4a373;
+    -webkit-text-stroke: 1.5px #4a2c11;
+    margin-bottom: 4px;
+  }
+  .header p { color: #773414; font-weight: 500; font-size: 16px; }
+  .info-box {
+    background: #ffffff;
+    border: 1px solid #d8d5cd;
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0 auto;
+  }
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px dashed #e4e2dd;
+    padding-bottom: 10px;
+  }
+  .info-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .label { font-size: 14px; color: #666; }
+  .info-row { gap: 12px; }
+  .label { flex-shrink: 0; }
+  .value { min-width: 0; overflow-wrap: anywhere; font-size: 15px; font-weight: 500; color: #1c1c1c; text-align: right; }
+  .toggle-pass, .edit-btn {
+    flex-shrink: 0;
+    background: none;
+    border: 1px solid #8e8e8e;
+    border-radius: 12px;
+    padding: 2px 10px;
+    font-size: 12px;
+    font-family: inherit;
+    cursor: pointer;
+    margin-left: 8px;
+  }
+  .edit-btn {
+    background: #773414;
+    color: #fff;
+    border-color: #773414;
+  }
+  .edit-btn:hover { background: #5a250c; }
+  .logout-btn {
+    display: block;
+    width: 100%;
+    margin-top: 24px;
+    padding: 12px;
+    background: #773414;
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    font-family: 'Prompt', sans-serif;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .back-btn {
+    display: block;
+    margin-top: 24px;
+    padding: 12px;
+    background: #2f7d32;
+    border-radius: 999px;
+    color: #ffffff;
+    font-size: 15px;
+    text-align: center;
+    text-decoration: none;
+  }
+  .back-btn + .logout-btn { margin-top: 12px; }
+  .logout-btn:hover { background: #5a250c; }
+
+  /* Modal สำหรับแก้ไข */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5);
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+  }
+  .modal-card {
+    background: #fdf8ee;
+    border: 3px solid #773414;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 400px;
+    padding: 24px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+  }
+  .modal-card h3 {
+    color: #773414;
+    margin-bottom: 16px;
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 20px;
+    text-align: center;
+  }
+  .form-group {
+    margin-bottom: 14px;
+  }
+  .form-group label {
+    font-size: 13px;
+    color: #666;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .form-group input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #d8d5cd;
+    border-radius: 10px;
+    font-family: 'Prompt', sans-serif;
+    font-size: 14px;
+    outline: none;
+  }
+  .form-group input:focus {
+    border-color: #773414;
+  }
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .modal-actions button {
+    flex: 1;
+    padding: 10px;
+    border-radius: 999px;
+    font-family: 'Prompt', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .btn-cancel {
+    background: #e4e2dd;
+    color: #333;
+    border: none;
+  }
+  .btn-save {
+    background: #773414;
+    color: #fff;
+    border: none;
+  }
+  .btn-save:hover { background: #5a250c; }
+  
+  /* หน้าจอมือถือ */
+  @media (max-width: 600px) {
+    body { padding: 16px; }
+    .main-card { padding: 28px 18px; }
+    .info-box { padding: 16px 14px; }
+    .form-group input { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="main-card">
+    <div class="header">
+      <h1>Trigverse 67</h1>
+      <p>บัญชีของฉัน</p>
+    </div>
+
+    <div class="info-box">
+      <div class="info-row">
+        <span class="label">ชื่อ - นามสกุล</span>
+        <div style="display: flex; align-items: center;">
+          <span class="value" id="showFullName">-</span>
+          <button type="button" class="edit-btn" onclick="openEditModal()">แก้ไข</button>
+        </div>
+      </div>
+      <div class="info-row">
+        <span class="label">ชื่อผู้ใช้</span>
+        <div style="display: flex; align-items: center;">
+          <span class="value" id="showUsername">-</span>
+          <button type="button" class="edit-btn" onclick="openEditModal1()">แก้ไข</button>
+        </div>
+      </div>
+      <div class="info-row">
+        <span class="label">อีเมล</span>
+        <span class="value" id="showEmail">-</span>
+      </div>
+      <div class="info-row">
+        <span class="label">รหัสผ่าน</span>
+        <span class="value">
+          <span>••••••••</span>
+          <a href="ลืมรหัสผ่าน.html"><button type="button" class="toggle-pass">เปลี่ยน</button></a>
+        </span>
+      </div>
+    </div>
+
+    <a href="home.html" class="back-btn">◀ กลับไปหน้าเกม</a>
+    <button type="button" class="logout-btn" onclick="logout()">ออกจากระบบ</button>
+  </div>
+
+  <!-- Modal สำหรับแก้ไขชื่อ-นามสกุล -->
+  <div class="modal-overlay" id="editModal">
+    <div class="modal-card">
+      <h3>แก้ไขชื่อ - นามสกุล</h3>
+      <div class="form-group">
+        <label>ชื่อ</label>
+        <input type="text" id="editFirstName" placeholder="กรอกชื่อจริง">
+      </div>
+      <div class="form-group">
+        <label>นามสกุล</label>
+        <input type="text" id="editLastName" placeholder="กรอกนามสกุล">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeEditModal()">ยกเลิก</button>
+        <button type="button" class="btn-save" onclick="saveFullName()">บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal สำหรับแก้ไขชื่อผู้ใช้ -->
+  <div class="modal-overlay" id="editModal1">
+    <div class="modal-card">
+      <h3>แก้ไขชื่อผู้ใช้</h3>
+      <div class="form-group">
+        <label>ชื่อผู้ใช้ (Username)</label>
+        <input type="text" id="editUsername" placeholder="กรอกชื่อผู้ใช้ใหม่">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeEditModal1()">ยกเลิก</button>
+        <button type="button" class="btn-save" onclick="saveUsername()">บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="trigverse-api.js"></script>
+  <script>
+    window.onload = async function() {
+      if (!isLoggedIn()) {
+        alert('กรุณาเข้าสู่ระบบก่อนใช้งาน');
+        window.location.href = LOGIN_PAGE;
+        return;
+      }
+
+      // แสดงข้อมูลในเครื่องก่อน แล้วดึงข้อมูลล่าสุดจาก Google Sheet
+      loadUserData();
+      try {
+        storeAccount(await callApi('account'));
+        loadUserData();
+      } catch (error) {
+        if (!handleSessionExpired(error)) {
+          console.error(error);
+        }
+      }
+    };
+
+    // แสดงข้อมูลผู้ใช้บนหน้าเว็บ
+    function loadUserData() {
+      const user = getCurrentUser();
+      if (!user) return;
+
+      document.getElementById('showFullName').textContent = user.fullName || '-';
+      document.getElementById('showUsername').textContent = user.username || '-';
+      document.getElementById('showEmail').textContent = user.email || '-';
+    }
+
+    // ส่งข้อมูลที่แก้ไขไปบันทึกใน Google Sheet คืนค่า true เมื่อสำเร็จ
+    async function saveProfile(changes, button) {
+      const { firstName, lastName, username } = { ...getCurrentUser(), ...changes };
+      try {
+        const { user } = await withBusyButton(button, 'กำลังบันทึก...', () =>
+          callApi('updateProfile', { firstName, lastName, username })
+        );
+        localStorage.setItem(USER_KEY, JSON.stringify(user));
+        loadUserData();
+        return true;
+      } catch (error) {
+        if (!handleSessionExpired(error)) {
+          alert(error.message);
+        }
+        return false;
+      }
+    }
+
+    // เปิด/ปิด Modal ชื่อ-นามสกุล
+    function openEditModal() {
+      const savedData = localStorage.getItem('trigverse_user');
+      if (savedData) {
+        const user = JSON.parse(savedData);
+        document.getElementById('editFirstName').value = user.firstName || '';
+        document.getElementById('editLastName').value = user.lastName || '';
+      }
+      document.getElementById('editModal').style.display = 'flex';
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').style.display = 'none';
+    }
+
+    // เปิด/ปิด Modal ชื่อผู้ใช้
+    function openEditModal1() {
+      const savedData = localStorage.getItem('trigverse_user');
+      if (savedData) {
+        const user = JSON.parse(savedData);
+        document.getElementById('editUsername').value = user.username || '';
+      }
+      document.getElementById('editModal1').style.display = 'flex';
+    }
+
+    function closeEditModal1() {
+      document.getElementById('editModal1').style.display = 'none';
+    }
+
+    // บันทึกชื่อ-นามสกุล
+    async function saveFullName() {
+      const newFirstName = document.getElementById('editFirstName').value.trim();
+      const newLastName = document.getElementById('editLastName').value.trim();
+
+      if (!newFirstName || !newLastName) {
+        alert('กรุณากรอกชื่อและนามสกุลให้ครบถ้วน');
+        return;
+      }
+
+      const button = document.querySelector('#editModal .btn-save');
+      if (await saveProfile({ firstName: newFirstName, lastName: newLastName }, button)) {
+        alert('บันทึกชื่อ-นามสกุลเรียบร้อยแล้ว');
+        closeEditModal();
+      }
+    }
+
+    // บันทึกชื่อผู้ใช้
+    async function saveUsername() {
+      const newUsername = document.getElementById('editUsername').value.trim();
+
+      if (!newUsername) {
+        alert('กรุณากรอกชื่อผู้ใช้');
+        return;
+      }
+
+      const button = document.querySelector('#editModal1 .btn-save');
+      if (await saveProfile({ username: newUsername }, button)) {
+        alert('บันทึกชื่อผู้ใช้เรียบร้อยแล้ว');
+        closeEditModal1();
+      }
+    }
+
+    async function logout() {
+      try {
+        await withBusyButton(document.querySelector('.logout-btn'), 'กำลังออกจากระบบ...', () => callApi('logout'));
+      } catch (error) {
+        console.error(error);
+      }
+      clearLogin();
+      window.location.href = LOGIN_PAGE;
+    }
+  </script>
+
+</body>
+</html>

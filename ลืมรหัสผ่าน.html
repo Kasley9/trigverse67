@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ลืมรหัสผ่าน</title>
+    <style>
+        .card-box {
+    background-color: #fffdf0;
+    border: 3px solid #773414;
+    border-radius: 24px;
+    width: 100%;
+    max-width: 480px;
+    padding: 36px 32px;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background-image: url('Untitled design 3.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Prompt', 'Kanit', sans-serif;
+            padding: 24px;
+            color: #333;
+        }
+        .header {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 13px;
+        }
+    
+        .form-container {
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+        }
+        .form-container h2 {
+            font-weight: 400;
+            margin-bottom: 25px;
+            font-size: 20px;
+        }
+        .email-input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #a3a3a3;
+            border-radius: 30px;
+            font-size: 16px;
+            box-sizing: border-box;
+            margin-bottom: 30px;
+            outline: none;
+            background-color: #ffffff;
+        }
+        .email-input::placeholder {
+            color: #333;
+        }
+        .submit-btn {
+            padding: 10px 45px;
+            border: 1px solid #a3a3a3;
+            border-radius: 25px;
+            background-color: #ffffff;
+            font-size: 16px;
+            cursor: pointer;
+            margin-bottom: 35px;
+            transition: background-color 0.2s;
+        }
+        .submit1-btn {
+            display: inline-block;
+            padding: 10px 45px;
+            border: 1px solid #a3a3a3;
+            border-radius: 25px;
+            background-color: #ffffff;
+            font-size: 16px;
+            cursor: pointer;
+            margin-bottom: 35px;
+            transition: background-color 0.2s;
+        }
+        .submit-btn:hover {
+            background-color: #773414;
+            color: #ffffff;
+            border-color: #773414;
+        }
+        .footer-text {
+            font-size: 15px;
+            margin-bottom: 10px;
+            color: #111;
+        }
+        .help-link {
+            color: #2b6cb0;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .help-link:hover {
+            text-decoration: underline;
+        }
+        .key-icon {
+            width: 54px;
+            height: 54px;
+            margin: 0 auto 12px;
+            color: #1c1c1c;
+        }
+        .resend-wrap {
+            text-align: right;
+            margin-top: -20px;
+            margin-bottom: 22px;
+            padding-right: 12px;
+        }
+        .resend-btn {
+            background: none;
+            border: none;
+            font-size: 13px;
+            color: #111;
+            text-decoration: underline;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .resend-btn:hover {
+            color: #2b6cb0;
+        }
+
+        /* หน้าจอมือถือ */
+        @media (max-width: 600px) {
+            body { padding: 16px; }
+            .card-box { padding: 28px 18px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card-box">
+        <!-- ไอคอนลูกกุญแจคู่ -->
+        <div class="key-icon">
+            <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="32" cy="14" r="7"/>
+                <circle cx="26" cy="25" r="7"/>
+                <path d="M26 32v18l-3 3v-4h-3v-4h3v-4h-3v-9"/>
+                <circle cx="36" cy="27" r="7"/>
+                <path d="M39 33l10 14-2 4-4-2-1-3-3-1-1-3-3-2"/>
+            </svg>
+        </div>
+
+        <!-- ส่วนที่ 1: หน้ากรอกอีเมล -->
+        <div class="form-container" id="emailStep">
+            <h2>ลืมรหัสผ่าน</h2>
+            
+            <form onsubmit="handleSendEmail(event)">
+                <input type="email" id="emailInput" class="email-input" placeholder="ป้อนอีเมลของคุณ" required>
+                <button type="submit" class="submit-btn">ยืนยัน</button>
+            </form>
+
+            <div class="footer-text">จำอีเมลไม่ได้/ไม่มีอีเมลนั้นแล้ว?</div>
+            <a href="ศูนย์ช่วยเหลือ.html" class="help-link">ศูนย์ช่วยเหลือ</a>
+        </div>
+
+        <!-- ส่วนที่ 2: หน้ากรอกรหัสยืนยัน 6 หลัก -->
+        <div class="form-container" id="otpStep" style="display: none;">
+            <h2 style="line-height: 1.4;">เราได้ส่งรหัสยืนยันไปยัง<br>อีเมลของคุณแล้ว</h2>
+            
+            <form onsubmit="handleVerifyOTP(event)">
+                <input type="text" id="otpInput" class="email-input" maxlength="6" placeholder="ป้อนรหัสที่เราส่งไปในอีเมลของคุณ" inputmode="numeric" required>
+                <input type="password" id="newPassword" class="email-input" minlength="8" placeholder="รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)" autocomplete="new-password" required>
+                
+                <div class="resend-wrap">
+                    <button type="button" class="resend-btn" onclick="handleResend(event)">ส่งรหัสอีกครั้ง</button>
+                </div>
+
+                <button type="submit" class="submit-btn">ยืนยัน</button>
+            </form>
+        </div>
+
+        <!-- ลิงก์กลับหน้าเข้าสู่ระบบ -->
+        <div class="header">
+            <a href="Trigverse login.html" class="submit1-btn">กลับไปหน้าเข้าสู่ระบบ</a>
+        </div>
+    </div>
+
+    <script src="trigverse-api.js"></script>
+    <script>
+        let userEmail = '';
+
+        // ขอให้ระบบส่งรหัส 6 หลักไปที่อีเมล คืนค่า true เมื่อส่งสำเร็จ
+        async function sendOTPCode(button) {
+            try {
+                await withBusyButton(button, 'กำลังส่งรหัส...', () => callApi('requestOtp', { email: userEmail }));
+                return true;
+            } catch (error) {
+                alert(error.message);
+                return false;
+            }
+        }
+
+        // เมื่อกดปุ่ม "ยืนยัน" ในหน้ากรอกอีเมล
+        async function handleSendEmail(event) {
+            event.preventDefault();
+            userEmail = document.getElementById('emailInput').value.trim();
+
+            if (await sendOTPCode(event.target.querySelector('.submit-btn'))) {
+                document.getElementById('emailStep').style.display = 'none';
+                document.getElementById('otpStep').style.display = 'block';
+            }
+        }
+
+        // เมื่อกด "ส่งรหัสอีกครั้ง"
+        async function handleResend(event) {
+            if (await sendOTPCode(event.target)) {
+                alert('ส่งรหัสใหม่ไปที่อีเมลแล้ว');
+            }
+        }
+
+        // เมื่อกรอกรหัส 6 หลักและรหัสผ่านใหม่แล้วกดยืนยัน
+        async function handleVerifyOTP(event) {
+            event.preventDefault();
+            const otp = document.getElementById('otpInput').value.trim();
+            const password = document.getElementById('newPassword').value;
+
+            try {
+                await withBusyButton(event.target.querySelector('.submit-btn'), 'กำลังบันทึก...', () =>
+                    callApi('resetPassword', { email: userEmail, otp, password })
+                );
+                clearLogin();
+                alert('เปลี่ยนรหัสผ่านสำเร็จ! กรุณาเข้าสู่ระบบใหม่');
+                window.location.href = LOGIN_PAGE;
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+    </script>
+
+</body>
+</html>

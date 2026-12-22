@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trigverse 67 — เกมตรีโกณมิติ</title>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;font-family:Mitr,sans-serif;background:url('Chick.jpg') center/cover fixed;display:flex;flex-direction:column;align-items:center;padding:16px;color:#3b2110}
+body.room{background-image:url('download.jpg')}
+#app{width:100%;max-width:520px}
+#top{width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px}
+#right{display:flex;align-items:center;gap:8px;margin-left:auto}
+[hidden]{display:none!important}
+#gear{margin:0;font-size:20px;padding:8px 12px}
+#who{align-self:flex-start;background:#fff8e6;border:3px solid #773414;border-radius:16px;padding:6px 14px;cursor:pointer;line-height:1.5}
+#bar{display:flex;gap:14px;background:#fff8e6;border:3px solid #773414;border-radius:99px;padding:8px 18px}
+#app{margin:auto;text-align:center}
+.box{background:#fff8e6;border:3px solid #773414;border-radius:20px;padding:20px;margin-top:12px}
+button,a.back{font:inherit;cursor:pointer;background:#773414;color:#fff;border:0;border-bottom:4px solid #46200b;border-radius:14px;padding:11px 16px;margin:6px 0;text-decoration:none;display:inline-block}
+.wide{display:block;width:100%}
+button:disabled{opacity:.5;cursor:default}
+#hero{margin:4vh 0 2vh}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:180px;gap:8px;margin:10px 0}
+.card{background:#fff;color:#3b2110;border:2px solid #773414;font-size:13px;margin:0;padding:6px;line-height:1.35;overflow:hidden}
+.card svg{vertical-align:middle}
+.tab{padding:5px 10px;font-size:13px}.tab.on{background:#2f7d32}
+.menu{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px;align-items:center}
+.play{font-size:24px;padding:18px;background:#2f7d32;border-color:#1b4d1e}
+p{margin:8px 0;line-height:1.6}
+</style></head><body>
+<script src="trigverse-api.js"></script>
+<script>if(!isLoggedIn())location.replace(LOGIN_PAGE)</script>
+<header id="top"><div id="who" hidden><b></b><br><span></span> ✏️</div><div id="right"><div id="bar"></div><button id="gear" hidden aria-label="ตั้งค่า" onclick="settings()">⚙️</button></div></header><main id="app"></main>
+<script>
+const user=getCurrentUser()||{};
+const KEY=getGameKey(user.id); // เซฟผูกกับรหัสบัญชี เปลี่ยนชื่อผู้ใช้แล้วไม่หาย
+const s=Object.assign({coins:0,hearts:5,level:1,own:[],hat:'',time:0,shield:0},JSON.parse(localStorage.getItem(KEY)||'{}'));
+let timer;
+const $=id=>document.getElementById(id);
+function show(html,room){
+  clearInterval(timer);
+  $('who').hidden=true;$('gear').hidden=true;
+  localStorage.setItem(KEY,JSON.stringify(s));
+  document.body.className=room?'room':'';
+  $('bar').innerHTML=`<span>${'❤️'.repeat(s.hearts)+'🤍'.repeat(5-s.hearts)}</span><span>🪙 ${s.coins}</span>`;
+  $('app').innerHTML=html;
+}
+const back=(f='home')=>`<button onclick="${f}()">กลับ</button>`;
+function home(){showName();show(`${hero()}<div class="menu"><button onclick="page=0;dress()">👕 แต่งตัว</button><button class="play" onclick="modes()">▶ เล่น</button><button onclick="shop()">🛒 ร้านค้า</button></div>`)}
+function modes(){show(`<div class="box"><h2>เลือกโหมดเกม</h2>
+<button class="wide" onclick="adventure()">🗺️ ผจญภัย</button>
+<button class="wide" onclick="boss()">🐲 สู้บอส</button>
+<button class="wide" onclick="heal()">📖 เก็บเลือด</button>
+<button class="wide" onclick="cannon()">🎯 ยิงมุม</button>${back()}</div>`)}
+
+const CH=[
+{name:'บทที่ 1 อัตราส่วนตรีโกณ',text:'ในสามเหลี่ยมมุมฉาก sin = ข้าม/ฉาก, cos = ชิด/ฉาก, tan = ข้าม/ชิด',q:[['ข้าม 3 ฉาก 5 แล้ว sin θ เท่าไร','3/5','4/5','3/4'],['ชิด 4 ฉาก 5 แล้ว cos θ เท่าไร','4/5','3/5','5/4'],['ข้าม 3 ชิด 4 แล้ว tan θ เท่าไร','3/4','4/3','3/5']]},
+{name:'บทที่ 2 มุมพิเศษ',text:'sin 30° = 1/2, sin 45° = √2/2, sin 60° = √3/2 ส่วน cos จะกลับลำดับกัน และ tan 45° = 1',q:[['sin 30° =','1/2','√3/2','1'],['cos 60° =','1/2','√3/2','√2/2'],['tan 45° =','1','0','√3']]},
+{name:'บทที่ 3 เอกลักษณ์และเรเดียน',text:'sin²θ + cos²θ = 1, tan θ = sin θ / cos θ และ 180° = π เรเดียน',q:[['sin²θ + cos²θ =','1','0','tan²θ'],['90° เท่ากับกี่เรเดียน','π/2','π','π/4'],['sin θ / cos θ =','tan θ','cot θ','sec θ']]}];
+
+// ข้อแรกในแต่ละชุดคือคำตอบที่ถูก แล้วสลับตำแหน่งตอนแสดง
+function ask(q,head,done,sec){
+  const opts=q.slice(1).sort(()=>Math.random()-.5);
+  show(`<div class="box">${head}<h3>${q[0]}</h3><p id="t"></p>${s.hint>0?`<button id="hint">💡 ตัดข้อผิด (${s.hint})</button>`:''}${opts.map(o=>`<button class="wide">${o}</button>`).join('')}${back('modes')}</div>`);
+  const end=ok=>{
+    const gain=ok&&s.x2>0?20:10;
+    if(ok){s.coins+=gain;if(s.x2>0)s.x2--}
+    else if(s.shield)s.shield--;
+    else s.hearts--;
+    alert(ok?'ถูกต้อง! +'+gain+' 🪙':'ผิด คำตอบคือ '+q[1]);
+    done(ok);
+  };
+  opts.forEach((o,i)=>document.querySelectorAll('.wide')[i].onclick=()=>end(o===q[1]));
+  const h=s.hint>0&&$('hint');
+  if(h)h.onclick=()=>{document.querySelectorAll('.wide')[opts.findIndex(o=>o!==q[1])].disabled=true;s.hint--;h.disabled=true;localStorage.setItem(KEY,JSON.stringify(s))};
+  if(sec){let left=sec;const tick=()=>{$('t').textContent='⏱ '+left+' วินาที';if(left--<=0){clearInterval(timer);end(false)}};tick();timer=setInterval(tick,1000)}
+}
+function noHearts(){if(s.hearts>0)return false;show(`<div class="box"><h2>หัวใจหมดแล้ว</h2><p>อ่านเนื้อหาในโหมดเก็บเลือดเพื่อเพิ่มหัวใจ</p><button onclick="heal()">ไปเก็บเลือด</button> ${back('modes')}</div>`);return true}
+
+function adventure(){
+  if(noHearts())return;
+  const c=CH[Math.min(s.level,CH.length)-1];let i=0;
+  const next=()=>{
+    if(noHearts())return;
+    if(i>=c.q.length){s.level=s.level%CH.length+1;return show(`<div class="box"><h2>ผ่าน${c.name}</h2><button onclick="adventure()">บทต่อไป</button> ${back('modes')}</div>`)}
+    ask(c.q[i],`<h2>${c.name}</h2>`,ok=>{if(ok)i++;next()});
+  };
+  show(`<div class="box"><h2>${c.name}</h2><p>${c.text}</p><button id="go">ทำโจทย์</button> ${back('modes')}</div>`);
+  $('go').onclick=next;
+}
+function boss(){
+  if(noHearts())return;
+  let hp=5;const all=CH.flatMap(c=>c.q);
+  const next=()=>{
+    if(noHearts())return;
+    if(hp<=0){s.coins+=50;return show(`<div class="box"><h2>ชนะบอสแล้ว! +50 🪙</h2>${back('modes')}</div>`)}
+    ask(all[Math.random()*all.length|0],`<div style="font-size:70px">🐲</div><p>เลือดบอส ${'🟥'.repeat(hp)}</p>`,ok=>{if(ok)hp--;next()},15+s.time*5);
+  };
+  next();
+}
+function heal(){
+  show(`<div class="box"><h2>เก็บเลือด</h2>${CH.map(c=>`<p><b>${c.name}</b><br>${c.text}</p>`).join('')}<button id="h" disabled></button> ${back('modes')}</div>`);
+  if(s.hearts>=5){$('h').textContent='หัวใจเต็มแล้ว';return}
+  let left=20;const tick=()=>{const b=$('h');b.textContent=left>0?`อ่านอีก ${left--} วินาที`:'รับ ❤️ +1';if(b.textContent.startsWith('รับ')){clearInterval(timer);b.disabled=false;b.onclick=()=>{s.hearts++;heal()}}};
+  tick();timer=setInterval(tick,1000);
+}
+
+// โหมดยิงมุม: ระยะตก = 100 × sin(2θ) เมตร
+function cannon(){
+  const d=30+Math.random()*68|0;let shots=3,won=false;
+  show(`<div class="box"><h2>🎯 ยิงมุม</h2><p>เป้าอยู่ห่าง <b>${d}</b> เมตร<br>ระยะตก = 100 × sin(2θ)</p>
+  <canvas id="c" width="360" height="180" style="width:100%;background:#cdeeff;border-radius:12px"></canvas>
+  <p>มุม θ = <b id="v">20</b>°</p><input id="a" type="range" min="1" max="89" value="20" style="width:100%">
+  <p id="m">เหลือกระสุน 3 นัด</p><button id="f">ยิง</button> ${s.ammo>0?'<button id="am">+1 กระสุน</button>':''} <button onclick="cannon()">เป้าใหม่</button> ${back('modes')}</div>`);
+  const g=$('c').getContext('2d'),X=m=>15+m*3,Y=m=>165-m*3;
+  const draw=(x,y)=>{g.clearRect(0,0,360,180);g.fillStyle='#6aa84f';g.fillRect(0,170,360,10);g.font='22px sans-serif';g.textAlign='center';g.fillText('🎯',X(d),170);g.fillStyle='#222';g.beginPath();g.arc(X(x),Y(y),6,0,7);g.fill()};
+  draw(0,0);
+  $('a').oninput=()=>$('v').textContent=$('a').value;
+  if(s.ammo>0)$('am').onclick=()=>{if(s.ammo<1||won)return;s.ammo--;shots++;localStorage.setItem(KEY,JSON.stringify(s));$('f').disabled=false;$('m').textContent='เหลือกระสุน '+shots+' นัด'};
+  $('f').onclick=()=>{
+    const r=$('a').value*Math.PI/180,R=100*Math.sin(2*r),H=50*Math.sin(r)**2;let n=0;
+    $('f').disabled=true;shots--;
+    timer=setInterval(()=>{
+      const t=++n/40;draw(R*t,4*H*t*(1-t));
+      if(n<40)return;
+      clearInterval(timer);
+      const hit=Math.abs(R-d)<=3;
+      if(hit){won=true;s.coins+=20+Math.min(shots,2)*10;localStorage.setItem(KEY,JSON.stringify(s));$('bar').lastElementChild.textContent='🪙 '+s.coins}
+      $('m').textContent=hit?`โดนเป้า! +${20+Math.min(shots,2)*10} 🪙`:`ตกที่ ${R.toFixed(1)} เมตร ${shots?'เหลือ '+shots+' นัด':'กระสุนหมด กดเป้าใหม่'}`;
+      $('f').disabled=hit||!shots;
+    },25);
+  };
+}
+
+// ตัวละคร: [ชื่อ, สีผิว, สีผม, ทรงผม]
+const CHARS={c1:['ต้นกล้า','#f2c9a0','#3b2416','<path d="M26 38Q24 8 50 10Q76 8 74 38Q62 18 26 38Z"/>'],
+c2:['ใบบัว','#ffdcc0','#7a3b1d','<path d="M24 62Q18 8 50 10Q82 8 76 62L68 58V30Q50 22 32 30V58Z"/>'],
+c3:['ตะวัน','#c98e62','#1d1d2b','<path d="M24 36L28 12L38 18L48 4L56 17L70 9L76 36Q50 20 24 36Z"/>']};
+const CATS={char:'ตัวละคร',shirt:'เสื้อ',pants:'กางเกง',hat:'หมวก',look:'หน้าตา',face:'ของใส่หน้า',neck:'คอ',waist:'เอว',shoes:'รองเท้า',ear:'หู',wrist:'ข้อมือ',hand:'มือ',buff:'บัฟ'};
+const O='stroke="#3b2110" stroke-width="1.3" stroke-linejoin="round"';
+const rect=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${c}" ${O}/>`;
+const line=(d,c,w=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const arm=(d,c,w)=>line(d,'#3b2110',w+2.4)+line(d,c,w);
+const shirt=c=>arm('M34 70L22 93',c,10)+arm('M66 70L78 93',c,10)+`<path d="M36 61Q50 66 64 61Q71 65 71 74L68 106Q50 110 32 106L29 74Q29 65 36 61Z" fill="${c}" ${O}/><path d="M42 63Q50 73 58 63" fill="none" ${O}/><path d="M60 68Q68 82 65 104L68 104L70 74Z" fill="#000" opacity=".15"/>`;
+const pants=c=>`<path d="M32 101H68L67 145H53L50 118L47 145H33Z" fill="${c}" ${O}/>`+line('M38 122V140M62 122V140','rgba(255,255,255,.25)',2);
+const shoes=c=>[0,1].map(i=>`<path d="${i?'M52 143H66Q76 145 74 153H52Z':'M48 143H34Q24 145 26 153H48Z'}" fill="${c}" ${O}/>`).join('')+line('M29 151H45M55 151H71','rgba(255,255,255,.7)',1.5);
+const eyes=[41,59].map(x=>`<ellipse cx="${x}" cy="39" rx="4" ry="5" fill="#2b1a10"/><circle cx="${x+1.3}" cy="37" r="1.6" fill="#fff"/>`+line(`M${x-4} 31Q${x} 29 ${x+4} 31`,'#3b2110',1.3)).join('');
+// รหัส: [หมวด, ชื่อ, ราคา, รูปวาด]
+const ITEMS={
+s1:['shirt','เสื้อแดง',60,shirt('#d9433f')],s2:['shirt','เสื้อเขียว',80,shirt('#2f8f5b')],
+p1:['pants','กางเกงดำ',60,pants('#222')],p2:['pants','กางเกงน้ำตาล',70,pants('#9a6a3a')],
+h1:['hat','หมวกทรงสูง',50,rect(34,0,32,20,'#222')+rect(24,17,52,6,'#222')],
+h2:['hat','มงกุฎ',150,'<path d="M30 20V2L40 11L50 0L60 11L70 2V20Z" fill="#f4bd22"/>'],
+h3:['hat','หมวกบัณฑิต',100,'<path d="M20 12L50 2L80 12L50 22Z" fill="#1b2a52"/>'+line('M74 13V30','#f4bd22')],
+l1:['look','ยิ้มกว้าง',40,eyes+'<path d="M39 46Q50 62 61 46Z" fill="#8c2b2b"/>'],
+l2:['look','ขยิบตา',60,'<circle cx="41" cy="38" r="3"/>'+line('M54 38Q59 34 64 38','#222')+line('M42 48Q50 55 58 48','#222')],
+f1:['face','แว่นตา',70,line('M33 38a8 8 0 1 0 16 0a8 8 0 1 0-16 0M51 38a8 8 0 1 0 16 0a8 8 0 1 0-16 0M49 36h2','#222',2)],
+n1:['neck','ผ้าพันคอ',60,line('M36 63Q50 72 64 63M58 68V86','#e8861c',7)],
+n2:['neck','สร้อยทอง',120,line('M38 63Q50 88 62 63','#f4bd22')],
+w1:['waist','เข็มขัด',50,rect(30,99,40,7,'#4a2c11')+rect(45,98,10,9,'#f4bd22')],
+r1:['shoes','รองเท้าแดง',60,shoes('#d9433f')],r2:['shoes','บูตดำ',90,shoes('#111')+rect(31,128,17,16,'#111')+rect(52,128,17,16,'#111')]};
+// ตัวละครเพิ่ม (ยืมทรงผมจาก 3 ตัวแรก)
+[['c4','มะลิ','#ffe0c4','#d9a441','c2'],['c5','ภูผา','#8d5a3b','#111','c1'],['c6','สายฟ้า','#f2c9a0','#2b6cb0','c3'],['c7','ชมพู่','#f5cfb0','#e0679a','c2'],['c8','มิ้นต์','#e9b98f','#2f8f7a','c1'],['c9','โรบอท','#b8c4cc','#66727c','c3']]
+  .forEach(([id,n,skin,hc,h])=>CHARS[id]=[n,skin,hc,CHARS[h][3]]);
+const add=(slot,rows,draw)=>rows.forEach(([n,p,c],i)=>ITEMS[slot+'_'+n]=[slot,n,p,draw(c,i)]);
+const two=f=>f(20)+f(80),dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+add('shirt',[['เสื้อฟ้า',70,'#3b9ad9'],['เสื้อม่วง',90,'#7b4bb7'],['เสื้อชมพู',90,'#e879a6'],['เสื้อเหลือง',80,'#e8b51c']],shirt);
+add('pants',[['ยีนส์ฟ้า',70,'#5b8fc9'],['กางเกงแดง',80,'#a8322d'],['กางเกงขาว',90,'#eee']],pants);
+add('shoes',[['ผ้าใบขาว',70,'#f4f4f4'],['รองเท้าฟ้า',70,'#2b6cb0'],['รองเท้าทอง',180,'#f4bd22']],shoes);
+add('hat',[['หมวกแก๊ปแดง',60,'#d9433f'],['หมวกแก๊ปฟ้า',60,'#2b6cb0']],c=>`<path d="M27 22Q50 -4 73 22Z" fill="${c}"/>`+rect(60,18,26,6,c));
+add('look',[['ตาหวาน',60,'#e0679a'],['ตามุ่งมั่น',60,'#222']],(c,i)=>eyes+line(i?'M35 30L46 33M65 30L54 33':'M35 46h6M59 46h6',c)+line('M43 49Q50 55 57 49','#222'));
+add('face',[['แว่นกันแดด',90,'#111'],['หน้ากากฟ้า',50,'#9fd3f2']],(c,i)=>i?rect(36,43,28,16,c):rect(31,33,17,11,c)+rect(52,33,17,11,c)+line('M48 36h4',c,2));
+add('neck',[['หูกระต่าย',70,'#d9433f'],['เนกไท',70,'#1b2a52']],(c,i)=>`<path d="${i?'M46 63h8l3 26-7 8-7-8Z':'M38 60L50 66L62 60V74L50 68L38 74Z'}" fill="${c}"/>`);
+add('waist',[['เข็มขัดแดง',60,'#d9433f'],['สายคาดเขียว',60,'#2f8f5b']],c=>rect(30,99,40,7,c));
+add('ear',[['ต่างหูทอง',80,'#f4bd22'],['ต่างหูเพชร',160,'#7fdcff']],c=>dot(25,46,3.5,c)+dot(75,46,3.5,c));
+add('ear',[['หูฟัง',120,'#333']],c=>line('M24 36Q24 6 50 8Q76 6 76 36',c,4)+rect(19,32,10,17,c)+rect(71,32,10,17,c));
+ITEMS.ear_red=['ear','ต่างหูแดง',70,dot(25,46,3.5,'#d9433f')+dot(75,46,3.5,'#d9433f')];
+add('wrist',[['นาฬิกา',100,'#222'],['กำไลทอง',90,'#f4bd22'],['สายรัดข้อมือ',50,'#2f8f5b']],c=>line('M18 91L27 94',c,6));
+add('hand',[['ถุงมือแดง',80,'#d9433f'],['ถุงมือดำ',80,'#222']],c=>two(x=>dot(x,101,7,c)));
+add('hand',[['ไม้กายสิทธิ์',150,'#f4bd22']],c=>line('M80 102L94 74','#4a2c11')+dot(94,74,5,c));
+add('hand',[['ลูกโป่ง',60,'#e879a6']],c=>line('M20 100L8 56','#555',1)+dot(8,46,9,c));
+// ของใหม่หมวดละ 10 ชิ้น: 10 สี สลับ 5 ลาย
+[['แดง','#e53935'],['ส้ม','#fb8c00'],['เหลือง','#fdd835'],['มะนาว','#9ccc65'],['เขียว','#2e7d32'],['ฟ้า','#29b6f6'],['น้ำเงิน','#283593'],['ม่วง','#8e24aa'],['ชมพู','#f06292'],['เงิน','#b0bec5'],['น้ำตาล','#795548'],['ดำ','#263238'],['ขาว','#fafafa'],['เทอร์ควอยซ์','#00bfa5'],['ทอง','#d4af37']].forEach(([cn,c],i)=>{
+  const v=i%5,put=(slot,name,p,d)=>{if(Object.values(ITEMS).filter(t=>t[0]===slot).length<18)ITEMS[slot+'x'+i]=[slot,name+cn,p+i*5,d]};
+  const star=(x,y,r,f)=>`<path transform="translate(${x} ${y}) scale(${r/10})" d="M0-10L3-3H10L4 2L6 9L0 5L-6 9L-4 2L-10-3H-3Z" fill="${f}"/>`;
+  put('shirt','เสื้อ',60,shirt(c)+[star(50,87,9,'#fff'),line('M33 82H67M33 92H67','#fff'),'<circle cx="50" cy="86" r="8" fill="#fff"/>',line('M50 72V104','#fff',2),line('M36 80L50 92L64 80','#fff')][v]);
+  put('pants','กางเกง',60,pants(c)+[line('M36 114V140M64 114V140','#fff',2),rect(34,125,11,9,'#fff'),star(40,128,6,'#fff'),line('M33 138H47M53 138H67','#fff'),line('M32 108H68','#fff')][v]);
+  put('shoes','รองเท้า',60,shoes(c)+[line('M32 147H42M58 147H68','#222',1.5),star(37,148,5,'#fff')+star(63,148,5,'#fff'),rect(32,132,15,13,c)+rect(53,132,15,13,c),'<g fill="#fff"><circle cx="32" cy="148" r="3"/><circle cx="68" cy="148" r="3"/></g>',line('M27 153H47M53 153H73','#fff')][v]);
+  put('hat','หมวก',70,[`<path d="M25 22Q50-10 75 22Z" fill="${c}" ${O}/>`,`<path d="M30 20L50-2L70 20Z" fill="${c}" ${O}/>`,rect(35,2,30,18,c)+rect(22,18,56,5,c),`<path d="M28 20V3L39 12L50 1L61 12L72 3V20Z" fill="${c}" ${O}/>`,line('M27 24Q50 4 73 24',c,6)+star(66,13,9,c)][v]);
+  put('look','ตา',60,[41,59].map(x=>`<circle cx="${x}" cy="39" r="5" fill="${c}" ${O}/><circle cx="${x}" cy="39" r="2" fill="#111"/>`).join('')+[line('M43 49Q50 56 57 49','#222'),'<circle cx="50" cy="51" r="4" fill="#8c2b2b"/>','<path d="M42 48Q50 62 58 48Z" fill="#8c2b2b"/>',line('M44 51H56','#222'),line('M43 50Q47 54 50 50Q53 54 57 50','#222')][v]);
+  put('face','แว่น',70,[33,51].map(x=>v%2?rect(x,33,16,12,'none').replace(O,`stroke="${c}" stroke-width="2.5"`):`<circle cx="${x+8}" cy="39" r="8" fill="${v?c:'none'}" fill-opacity=".35" stroke="${c}" stroke-width="2.5"/>`).join('')+line('M48 39H52',c,2));
+  put('neck','ผ้าพันคอ',60,[line('M36 63Q50 73 64 63M58 68V88',c,7),`<path d="M36 62L64 62L50 80Z" fill="${c}" ${O}/>`,`<path d="M38 60L50 66L62 60V74L50 68L38 74Z" fill="${c}" ${O}/>`,line('M38 63Q50 86 62 63',c,2)+star(50,77,7,c),`<path d="M46 63h8l3 26-7 8-7-8Z" fill="${c}" ${O}/>`][v]);
+  put('waist','เข็มขัด',50,rect(30,99,40,7,c)+[rect(45,98,10,9,'#f4bd22'),star(50,103,7,'#fff'),'<circle cx="50" cy="103" r="5" fill="#fff"/>',rect(62,102,7,18,c),rect(33,104,10,10,c)][v]);
+  put('ear','ต่างหู',80,[25,75].map(x=>[`<circle cx="${x}" cy="47" r="3.5" fill="${c}" ${O}/>`,star(x,49,6,c),`<circle cx="${x}" cy="50" r="4" fill="none" stroke="${c}" stroke-width="2"/>`,line(`M${x} 46V56`,c),rect(x-4,45,8,8,c)][v]).join(''));
+  put('wrist','กำไล',50,line('M18 91L27 94',c,6)+[ '',`<circle cx="22" cy="92" r="4" fill="#fff" ${O}/>`,line('M73 94L82 91',c,6),star(22,92,5,'#fff'),line('M19 87L28 90',c)][v]);
+  put('hand','ของถือ',80,[[20,80].map(x=>`<circle cx="${x}" cy="101" r="7" fill="${c}" ${O}/>`).join(''),line('M80 102L94 74','#4a2c11')+star(94,72,9,c),line('M20 100L9 58','#555',1)+`<ellipse cx="9" cy="47" rx="9" ry="11" fill="${c}" ${O}/>`,rect(72,98,18,20,c)+line('M76 98Q81 88 86 98','#3b2110',2),line('M80 112V62','#3b2110',2)+`<path d="M80 62L98 70L80 79Z" fill="${c}" ${O}/>`][v]);
+});
+// ตัวละครเพิ่มให้ครบ 18 ตัว
+[['ข้าวหอม','#ffe0c4','#111','c2'],['ปลื้ม','#d9a577','#5d4037','c1'],['ฟ้าใส','#ffdcc0','#29b6f6','c2'],['กล้าหาญ','#a96f4a','#e53935','c3'],['ลูกพีช','#f8cdb4','#ff8a65','c2'],['เมฆ','#f2c9a0','#cfd8dc','c3'],['ออมสิน','#e9b98f','#263238','c1'],['ม่วงคราม','#f5cfb0','#6a3fb5','c3'],['มังกรน้อย','#a5d6a7','#2e7d32','c3']]
+  .forEach(([n,skin,hc,h],i)=>CHARS['c'+(i+10)]=[n,skin,hc,CHARS[h][3]]);
+// บัฟ: [ชื่อ, ราคา, ผลเมื่อซื้อ]
+const BUFFS={};
+// [รหัสค่าที่เก็บ, ไอคอนและชื่อ, หน่วย, ขนาด, ราคา]
+[['hearts','🧪 ยาหัวใจ','ดวง',[1,3,5],[40,100,150]],
+ ['shield','🛡️ โล่กันพลาด','ครั้ง',[1,3,5],[30,80,120]],
+ ['time','⏳ เวลาบอสถาวร','ขั้น (ขั้นละ 5 วิ)',[1,2,3],[80,150,210]],
+ ['x2','💰 เหรียญสองเท่า','ข้อ',[3,6,12],[40,70,120]],
+ ['hint','💡 ตัดข้อผิด','ครั้ง',[1,3,5],[20,50,75]],
+ ['ammo','🎯 กระสุนเสริม','นัด',[1,3,5],[15,40,60]]]
+.forEach(([k,n,unit,sizes,prices])=>sizes.forEach((q,i)=>BUFFS[k+q]=[`${n} +${q} ${unit}`,prices[i],()=>{s[k]=(s[k]||0)+q;if(k==='hearts')s.hearts=Math.min(5,s.hearts)},k]));
+s.wear=s.wear||{};s.chars=s.chars||[];
+// ย้ายหมวกที่ซื้อไว้จากเวอร์ชันก่อน
+const OLD={'🎩':'h1','👑':'h2','🎓':'h3'};
+s.own=s.own.map(i=>OLD[i]||i);if(OLD[s.hat])s.wear.hat=OLD[s.hat];s.hat='';
+
+function svg(char=s.char,wear=s.wear,h=220){
+  const [,skin,hc,hair]=CHARS[char]||CHARS.c1,p=(k,d)=>wear[k]?ITEMS[wear[k]][3]:d;
+  return `<svg viewBox="0 0 100 158" height="${h}" style="max-width:100%"><ellipse cx="50" cy="153" rx="30" ry="4" fill="#000" opacity=".2"/>${arm('M34 70L20 100',skin,7)}${arm('M66 70L80 100',skin,7)}${p('pants',pants('#39537d'))}${p('shoes',shoes('#c4553d'))}${rect(44,56,12,12,skin)}${p('shirt',shirt('#4a90c2'))}${p('waist','')}<circle cx="25" cy="42" r="5" fill="${skin}" ${O}/><circle cx="75" cy="42" r="5" fill="${skin}" ${O}/><circle cx="50" cy="38" r="25" fill="${skin}" ${O}/><g fill="${hc}" ${O}>${hair}</g>${line('M36 20Q43 14 52 15','rgba(255,255,255,.45)',2.5)}<g fill="#f2766b" opacity=".45"><ellipse cx="34" cy="47" rx="4.5" ry="2.8"/><ellipse cx="66" cy="47" rx="4.5" ry="2.8"/></g>${p('look',eyes+'<path d="M44 49Q50 57 56 49Z" fill="#8c2b2b" '+O+'/>')}${p('face','')}${p('ear','')}${p('neck','')}${p('wrist','')}${p('hand','')}${p('hat','')}</svg>`;
+}
+const hero=()=>`<div id="hero">${svg(s.char,s.wear,300)}</div>`;
+// ชื่อกับฉายามุมซ้ายบน (แสดงเฉพาะหน้าหลัก กดเพื่อเปลี่ยนฉายา)
+function showName(){
+  setTimeout(()=>{
+    const w=$('who');w.hidden=false;$('gear').hidden=false;
+    w.querySelector('b').textContent=user.fullName||user.username||'ผู้เล่น';
+    w.querySelector('span').textContent='ฉายา: '+(s.title||'มือใหม่แห่งตรีโกณ');
+    w.onclick=()=>{const t=prompt('ตั้งฉายาของคุณ',s.title||'');if(t&&t.trim()){s.title=t.trim().slice(0,30);home()}};
+  });
+}
+function settings(){show(`<div class="box"><h2>⚙️ ตั้งค่า</h2>
+<button class="wide" onclick="$('who').onclick()">✏️ เปลี่ยนฉายา</button>
+<button class="wide" onclick="location.href='profile.html'">👤 บัญชีของฉัน</button>
+<button class="wide" onclick="logout()">ออกจากระบบ</button>${back()}</div>`)}
+async function logout(){
+  await saveGameToCloud();
+  if(!isLoggedIn())return; // ถูกพาไปหน้าเข้าสู่ระบบแล้ว
+  try{await callApi('logout')}catch(error){console.error(error)}
+  clearLogin();
+  location.href=LOGIN_PAGE;
+}
+function pick(){show(`<div class="box"><h2>เลือกตัวละครของคุณ</h2><div class="grid">${['c1','c2','c3'].map(c=>`<button class="card" onclick="start('${c}')">${svg(c,{},120)}<br>${CHARS[c][0]}</button>`).join('')}</div></div>`,true)}
+function start(c){s.char=c;s.chars=[c];home()}
+
+let tab='char',page=0;
+function catalog(isShop){
+  const keys=Object.keys(CATS).filter(k=>isShop||k!=='buff');
+  if(!keys.includes(tab))tab='char';
+  const card=(pic,name,label,fn,off)=>`<button class="card" ${off?'disabled':''} onclick="${fn}">${pic}<br>${name}<br>${label}</button>`;
+  let list;
+  if(tab==='buff')list=Object.entries(BUFFS).map(([id,[n,p,,k]])=>card('',n,p+' 🪙'+(k==='hearts'?'':'<br>มี '+(s[k]||0)),`buff('${id}')`,k==='hearts'&&s.hearts>=5));
+  else{
+    const ch=tab==='char';
+    list=(ch?Object.keys(CHARS):Object.keys(ITEMS).filter(i=>ITEMS[i][0]===tab)).map(id=>{
+      const has=(ch?s.chars:s.own).includes(id),used=ch?s.char===id:s.wear[tab]===id;
+      const pic=ch?svg(id,{},90):svg(s.char,{...s.wear,[tab]:id},90),name=ch?CHARS[id][0]:ITEMS[id][1],price=ch?200:ITEMS[id][2];
+      return isShop?card(pic,name,has?'มีแล้ว':price+' 🪙',`buy('${id}',${price})`,has):card(pic,name,!has?'🔒 ล็อค':used?'✅ ใช้อยู่':'สวมใส่',`use('${id}')`,!has);
+    });
+  }
+  // ห้องแต่งตัวแสดงหน้าละ 6 ชิ้น
+  let nav='';
+  {
+    // ของที่มีแล้วขึ้นก่อน ของที่ล็อคต่อท้าย
+    list.sort((a,b)=>a.includes('class="card" disabled')-b.includes('class="card" disabled'));
+    const pages=Math.max(1,Math.ceil(list.length/6));
+    page=Math.min(Math.max(page,0),pages-1);
+    list=list.slice(page*6,page*6+6);
+    nav=`<div><button ${page===0?'disabled':''} onclick="page--;catalog(${isShop})">◀ ย้อนกลับ</button> <span>หน้า ${page+1}/${pages}</span> <button ${page===pages-1?'disabled':''} onclick="page++;catalog(${isShop})">หน้าต่อไป ▶</button></div>`+(!isShop&&tab!=='char'&&s.wear[tab]?`<button onclick="use('')">ถอดออก</button> `:'');
+  }
+  show(`<div id="hero">${svg(s.char,s.wear,200)}</div><div class="box"><h2>${isShop?'ร้านค้า':'ห้องแต่งตัว'}</h2>${keys.map(k=>`<button class="tab${k===tab?' on':''}" onclick="tab='${k}';page=0;catalog(${isShop})">${CATS[k]}</button>`).join(' ')}<div class="grid">${list.join('')}</div>${nav}${back()}</div>`,!isShop);
+}
+const shop=()=>{page=0;catalog(true)},dress=()=>catalog(false);
+function use(id){if(tab==='char')s.char=id;else s.wear[tab]=id;dress()}
+function pay(p){if(s.coins<p){alert('เงินไม่พอ เล่นเกมเพื่อสะสมเพิ่ม');return false}s.coins-=p;return true}
+function buy(id,p){if(pay(p)){(tab==='char'?s.chars:s.own).push(id);catalog(true)}}
+function buff(id){const [,p,apply]=BUFFS[id];if(pay(p)){apply();catalog(true)}}
+s.char?home():pick();
+
+/* ---------- เซฟเกมขึ้น Google Sheet เพื่อเล่นต่อในเครื่องอื่น ---------- */
+const CLOUD_SAVE_INTERVAL_MS = 30000;
+let lastUploadedSave = '';
+
+// ส่งเซฟเฉพาะเมื่อข้อมูลเปลี่ยนจากครั้งก่อน
+async function saveGameToCloud() {
+  const save = JSON.stringify(s);
+  if (!isLoggedIn() || save === lastUploadedSave) return;
+  localStorage.setItem(KEY, save);
+  try {
+    await uploadGame(user.id, save);
+    lastUploadedSave = save;
+  } catch (error) {
+    if (!handleSessionExpired(error)) console.error('ส่งเซฟไม่สำเร็จ:', error);
+  }
+}
+
+// ส่งเซฟตอนปิด สลับแอป หรือเปลี่ยนหน้า
+document.addEventListener('visibilitychange', () => {
+  const save = JSON.stringify(s);
+  if (document.visibilityState === 'hidden' && isLoggedIn() && save !== lastUploadedSave) {
+    localStorage.setItem(KEY, save);
+    uploadGameOnLeave(save);
+  }
+});
+
+if (isLoggedIn()) {
+  saveGameToCloud(); // ส่งครั้งแรกทันที และเช็กว่าบัญชียังใช้ในเครื่องนี้อยู่
+  setInterval(saveGameToCloud, CLOUD_SAVE_INTERVAL_MS);
+}
+</script></body></html>

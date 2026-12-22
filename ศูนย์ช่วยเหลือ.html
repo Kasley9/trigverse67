@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trigverse 67 — ศูนย์ช่วยเหลือ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500&family=Prompt:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ตัวแปรสี: แก้สีทั้งหน้าได้จากตรงนี้ที่เดียว */
+    :root {
+      --brown: #773414;
+      --brown-dark: #5a250c;
+      --cream: #fdf8ee;
+      --line: #e2d3bd;
+      --text: #33241a;
+    }
+
+    /* ล้างระยะห่างเริ่มต้นของเบราว์เซอร์ */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* พื้นหลังรูปเดียวกับหน้าลืมรหัสผ่าน */
+    body {
+      min-height: 100vh;
+      padding: 32px 16px;
+      background: #cbb89a url('Untitled design 3.jpg') center / cover no-repeat fixed;
+      color: var(--text);
+      font-family: 'Prompt', sans-serif;
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    /* กล่องหลักกลางหน้า */
+    .help-card {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 32px;
+      background: var(--cream);
+      border: 3px solid var(--brown);
+      border-radius: 24px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    h1,
+    h2 {
+      color: var(--brown);
+      font-family: 'Kanit', sans-serif;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    h1 {
+      font-size: 30px;
+    }
+
+    h2 {
+      margin: 28px 0 8px;
+      font-size: 20px;
+    }
+
+    /* คำถามแต่ละข้อ: กดเพื่อเปิดหรือปิดคำตอบ */
+    details {
+      border-bottom: 1px solid var(--line);
+    }
+
+    summary {
+      padding: 12px 4px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    summary:hover {
+      color: var(--brown);
+    }
+
+    .answer {
+      padding: 0 4px 16px 22px;
+    }
+
+    .answer ol,
+    .answer ul {
+      padding-left: 20px;
+    }
+
+    a {
+      color: var(--brown);
+    }
+
+    /* ปุ่มลิงก์ */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .button {
+      padding: 10px 24px;
+      background: var(--brown);
+      border: 1px solid var(--brown);
+      border-radius: 999px;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .button:hover {
+      background: var(--brown-dark);
+    }
+
+    .button-outline {
+      background: #fff;
+      color: var(--brown);
+    }
+
+    .button-outline:hover {
+      background: var(--line);
+    }
+
+    /* กรอบที่เห็นเมื่อเลื่อนด้วยปุ่ม Tab บนคีย์บอร์ด */
+    a:focus-visible,
+    summary:focus-visible {
+      outline: 3px solid #d4a373;
+      outline-offset: 2px;
+    }
+
+    /* หน้าจอมือถือ */
+    @media (max-width: 480px) {
+      .help-card {
+        padding: 24px 18px;
+      }
+
+      .button {
+        width: 100%;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="help-card">
+    <h1>ศูนย์ช่วยเหลือ</h1>
+    <p>เลือกคำถามที่ตรงกับปัญหาของคุณ ถ้ายังแก้ไม่ได้ ติดต่อเราได้ที่ด้านล่าง</p>
+
+    <!-- หมวดที่ 1: บัญชี -->
+    <section>
+      <h2>บัญชีและการเข้าสู่ระบบ</h2>
+
+      <details>
+        <summary>ลืมรหัสผ่าน ต้องทำอย่างไร</summary>
+        <div class="answer">
+          <ol>
+            <li>เปิดหน้า <a href="ลืมรหัสผ่าน.html">ลืมรหัสผ่าน</a></li>
+            <li>กรอกอีเมลที่ใช้สมัคร แล้วกดยืนยัน</li>
+            <li>เปิดอีเมลเพื่อดูรหัส 6 หลัก ถ้าไม่พบ ให้ดูในกล่องจดหมายขยะ</li>
+            <li>กรอกรหัสพร้อมรหัสผ่านใหม่ แล้วเข้าสู่ระบบอีกครั้ง</li>
+          </ol>
+        </div>
+      </details>
+
+      <details>
+        <summary>จำอีเมลที่ใช้สมัครไม่ได้</summary>
+        <div class="answer">
+          <p>ถ้ายังจำชื่อผู้ใช้และรหัสผ่านได้ ให้เข้าสู่ระบบด้วยชื่อผู้ใช้ แล้วกด ⚙️ → “บัญชีของฉัน” เพื่อดูอีเมล ถ้าจำไม่ได้เลย ให้ติดต่อเรา</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>เข้าสู่ระบบไม่ได้ ทั้งที่สมัครแล้ว</summary>
+        <div class="answer">
+          <ul>
+            <li>ตรวจตัวพิมพ์เล็กและตัวพิมพ์ใหญ่ของชื่อผู้ใช้และรหัสผ่าน</li>
+            <li>ลองใช้อีเมลแทนชื่อผู้ใช้</li>
+            <li>ถ้าใส่รหัสผิดหลายครั้ง ระบบจะพักบัญชีไว้ 10 นาที</li>
+            <li>ถ้าจำรหัสผ่านไม่ได้ ให้ตั้งใหม่ที่หน้า <a href="ลืมรหัสผ่าน.html">ลืมรหัสผ่าน</a></li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>แก้ไขชื่อหรือชื่อผู้ใช้ได้ที่ไหน</summary>
+        <div class="answer">
+          <p>เข้าสู่ระบบ กด ⚙️ → “บัญชีของฉัน” แล้วกดปุ่ม “แก้ไข” ข้างข้อมูลที่ต้องการ</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>เว็บไซต์เก็บข้อมูลอะไรบ้าง</summary>
+        <div class="answer">
+          <p>เมื่อสมัครบัญชี เราบันทึกชื่อ นามสกุล วันเกิด ชื่อผู้ใช้ อีเมล และเซฟเกมลงใน Google Sheets ของผู้จัดทำ ส่วนรหัสผ่านถูกแปลงก่อนเก็บ ผู้จัดทำจึงไม่เห็นรหัสจริง แต่ไม่ควรใช้รหัสเดียวกับบัญชีอื่น</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- หมวดที่ 2: เกี่ยวกับ Trigverse 67 -->
+    <section>
+      <h2>เกี่ยวกับ Trigverse 67</h2>
+
+      <details>
+        <summary>Trigverse 67 คืออะไร</summary>
+        <div class="answer">
+          <p>Trigverse 67 เป็นเกมฝึกตรีโกณมิติ สมัครบัญชีแล้วเล่นได้ทั้งในคอมพิวเตอร์และโทรศัพท์</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>มีโหมดอะไรให้เล่นบ้าง</summary>
+        <div class="answer">
+          <p>กด “เล่น” แล้วเลือกได้ 4 โหมด คือ ผจญภัย สู้บอส เก็บเลือด และยิงมุม</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>หัวใจหมด เล่นต่อไม่ได้</summary>
+        <div class="answer">
+          <p>เข้าโหมด “เก็บเลือด” อ่านเนื้อหาครบ 20 วินาทีแล้วกดรับหัวใจ 1 ดวง หรือซื้อยาหัวใจในร้านค้า หมวดบัฟ</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>หาเหรียญได้จากที่ไหน</summary>
+        <div class="answer">
+          <p>ตอบโจทย์ถูก ชนะบอส หรือยิงโดนเป้าในโหมดยิงมุม</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>ซื้อของแล้วใส่อย่างไร</summary>
+        <div class="answer">
+          <p>กลับหน้าหลัก กด “แต่งตัว” เลือกหมวด แล้วกดที่ของชิ้นนั้น ของที่ขึ้นว่าล็อคต้องซื้อจากร้านค้าก่อน</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>เปลี่ยนไปเล่นอีกเครื่องต้องทำอย่างไร</summary>
+        <div class="answer">
+          <ol>
+            <li>ในเครื่องเดิม กด ⚙️ → “ออกจากระบบ” เพื่อบันทึกข้อมูลล่าสุด</li>
+            <li>ในเครื่องใหม่ เปิดเว็บ Trigverse 67 ลิงก์เดียวกัน</li>
+            <li>เข้าสู่ระบบด้วยชื่อผู้ใช้หรืออีเมล และรหัสผ่านเดิม ไม่ต้องสมัครใหม่</li>
+          </ol>
+          <p>เหรียญ หัวใจ และชุดจะตามมาด้วย บัญชีหนึ่งใช้ได้ทีละเครื่อง เมื่อเข้าเครื่องใหม่ เครื่องเดิมจะออกจากระบบ</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>เล่นในโทรศัพท์ได้ไหม</summary>
+        <div class="answer">
+          <p>ได้ ทั้ง iPhone และ Android โดยไม่ต้องติดตั้งแอป</p>
+          <ol>
+            <li>เปิดลิงก์เว็บใน Safari หรือ Chrome</li>
+            <li>เข้าสู่ระบบด้วยบัญชีเดิม</li>
+            <li>ถ้าอยากเปิดเร็วขึ้น ให้กดเมนูของเบราว์เซอร์ แล้วเลือก “เพิ่มลงในหน้าจอโฮม”</li>
+          </ol>
+        </div>
+      </details>
+
+      <details>
+        <summary>หน้าเว็บค้างหรือแสดงผลผิดปกติ</summary>
+        <div class="answer">
+          <ol>
+            <li>รีเฟรชหน้าเว็บ</li>
+            <li>ตรวจสัญญาณอินเทอร์เน็ต</li>
+            <li>ลองปิดแล้วเปิดเบราว์เซอร์ใหม่</li>
+          </ol>
+        </div>
+      </details>
+    </section>
+
+    <!-- หมวดที่ 3: ช่องทางติดต่อ -->
+    <section>
+      <h2>ยังแก้ปัญหาไม่ได้</h2>
+      <p>ส่งข้อความหาเราทาง Facebook พร้อมบอกว่าติดที่หน้าไหนและเห็นข้อความอะไร ถ้ามีภาพหน้าจอให้แนบมาด้วย แต่อย่าส่งรหัสผ่าน</p>
+
+      <div class="actions">
+        <!-- rel="noopener" ป้องกันไม่ให้เว็บที่เปิดใหม่ควบคุมหน้านี้ -->
+        <a class="button" href="https://www.facebook.com/ci.rphas.rung.thiwa.phr.chay?locale=th_TH" target="_blank" rel="noopener">ติดต่อทาง Facebook</a>
+        <a class="button button-outline" href="Trigverse login.html">กลับหน้าเข้าสู่ระบบ</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
