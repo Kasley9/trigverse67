@@ -6,7 +6,7 @@
 <title>Trigverse 67 — บัญชีของฉัน</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Kanit:wght@500&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -182,12 +182,76 @@
   }
   .btn-save:hover { background: #5a250c; }
   
-  /* หน้าจอมือถือ */
+  /* ---------- หน้าจอมือถือ ---------- */
   @media (max-width: 600px) {
-    body { padding: 16px; }
-    .main-card { padding: 28px 18px; }
-    .info-box { padding: 16px 14px; }
-    .form-group input { font-size: 16px; }
+    /* รูปพื้นหลังอยู่กับที่เวลาเลื่อนหน้า */
+    body { min-height: 100dvh; padding: 20px 16px; background: none; }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: #cbb89a url('download.jpg') center / cover no-repeat;
+    }
+    .main-card {
+      padding: 28px 16px 20px;
+      background: #fff8e6;
+      border-radius: 28px;
+      box-shadow: 0 12px 32px rgba(70, 32, 11, 0.4);
+    }
+    .header { margin-bottom: 18px; }
+    .header p { font: 500 18px 'Kanit', sans-serif; }
+
+    /* แต่ละข้อมูลเป็นการ์ดของตัวเอง หัวข้ออยู่บน ข้อมูลอยู่ล่าง */
+    .info-box { gap: 10px; padding: 0; background: none; border: 0; }
+    .info-row, .info-row:last-child {
+      display: block;
+      padding: 10px 14px;
+      background: #fff;
+      border: 2px solid #eadbc4;
+      border-radius: 16px;
+    }
+    .label { font-size: 13px; color: #8a6a4d; }
+    .info-row > div, .info-row > .value {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+    }
+    .value { font-size: 17px; text-align: left; }
+    .toggle-pass, .edit-btn {
+      min-height: 38px;
+      padding: 6px 16px;
+      background: #f6e3c5;
+      border: 0;
+      border-radius: 12px;
+      color: #773414;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    /* ปุ่ม */
+    .back-btn, .logout-btn {
+      width: 100%;
+      min-height: 52px;
+      margin: 0;
+      padding: 12px 16px;
+      background: linear-gradient(#8f4320, #773414);
+      border: 0;
+      border-bottom: 4px solid #46200b;
+      border-radius: 16px;
+      color: #fff;
+      font: 500 17px 'Kanit', sans-serif;
+    }
+    .back-btn { margin-top: 18px; background: linear-gradient(#3b9a40, #2f7d32); border-color: #1b4d1e; }
+    .back-btn + .logout-btn { margin-top: 10px; }
+    .back-btn:active, .logout-btn:active { transform: translateY(2px); border-bottom-width: 2px; }
+
+    /* หน้าต่างแก้ไขข้อมูล */
+    .modal-card { background: #fff8e6; border-radius: 24px; }
+    .modal-card h3 { font: 500 20px 'Kanit', sans-serif; }
+    .form-group input { min-height: 50px; border: 2px solid #e2d3bd; border-radius: 14px; font-size: 16px; }
+    .modal-actions button { min-height: 48px; border-radius: 14px; font-size: 16px; }
   }
 </style>
 </head>

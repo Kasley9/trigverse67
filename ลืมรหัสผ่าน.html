@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ลืมรหัสผ่าน</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500&family=Prompt:wght@300;400&display=swap" rel="stylesheet">
     <style>
         .card-box {
     background-color: #fffdf0;
@@ -125,10 +128,75 @@
             color: #2b6cb0;
         }
 
-        /* หน้าจอมือถือ */
+        /* ---------- หน้าจอมือถือ ---------- */
         @media (max-width: 600px) {
-            body { padding: 16px; }
-            .card-box { padding: 28px 18px; }
+          /* รูปพื้นหลังอยู่กับที่เวลาเลื่อนหน้า */
+          body { min-height: 100dvh; padding: 20px 16px; background: none; }
+          body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: #cbb89a url('Untitled design 3.jpg') center / cover no-repeat;
+          }
+          .card-box {
+            padding: 28px 18px 24px;
+            background: #fff8e6;
+            border-radius: 28px;
+            box-shadow: 0 12px 32px rgba(70, 32, 11, 0.35);
+          }
+
+          /* ไอคอนกุญแจในวงกลม */
+          .key-icon {
+            width: 76px;
+            height: 76px;
+            margin-bottom: 8px;
+            padding: 14px;
+            background: #f6e3c5;
+            border-radius: 50%;
+            color: #773414;
+          }
+          .form-container h2 { margin: 0 0 18px; color: #773414; font: 500 24px/1.4 'Kanit', sans-serif; }
+          .email-input {
+            min-height: 52px;
+            margin-bottom: 14px;
+            padding: 12px 16px;
+            border-color: #e2d3bd;
+            border-radius: 16px;
+            font-family: inherit;
+          }
+          .email-input::placeholder { color: #8a7a6a; }
+          .email-input:focus { border-color: #773414; box-shadow: 0 0 0 3px rgba(212, 163, 115, 0.35); }
+
+          /* ปุ่ม */
+          .submit-btn {
+            width: 100%;
+            min-height: 52px;
+            margin: 0;
+            padding: 12px 16px;
+            background: linear-gradient(#8f4320, #773414);
+            border: 0;
+            border-bottom: 4px solid #46200b;
+            border-radius: 16px;
+            color: #fff;
+            font: 500 17px 'Kanit', sans-serif;
+          }
+          .submit-btn:active { transform: translateY(2px); border-bottom-width: 2px; }
+          .resend-wrap { margin: 0 0 14px; padding: 0; }
+          .resend-btn { padding: 8px 4px; font-size: 15px; color: #773414; }
+          .footer-text { margin: 22px 0 2px; font-size: 14px; color: #6b5a4b; }
+          .help-link { display: inline-block; padding: 6px 12px; font-size: 16px; color: #773414; text-decoration: underline; }
+          .header { margin-top: 14px; }
+          .submit1-btn {
+            width: 100%;
+            margin: 0;
+            padding: 12px;
+            border: 2px solid #773414;
+            border-radius: 16px;
+            color: #773414;
+            font-size: 16px;
+            text-decoration: none;
+          }
         }
     </style>
 </head>

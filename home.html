@@ -26,6 +26,53 @@ button:disabled{opacity:.5;cursor:default}
 .menu{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px;align-items:center}
 .play{font-size:24px;padding:18px;background:#2f7d32;border-color:#1b4d1e}
 p{margin:8px 0;line-height:1.6}
+
+/* ---------- หน้าจอมือถือ ---------- */
+@media (max-width: 600px) {
+  /* รูปพื้นหลังอยู่กับที่เวลาเลื่อนหน้า */
+  body, body.room { min-height: 100dvh; padding: 12px; background: none; }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: #9ccc65 url('Chick.jpg') center / cover no-repeat;
+  }
+  body.room::before { background-image: url('download.jpg'); }
+
+  /* แถบบน: ชื่อกับปุ่มตั้งค่าอยู่แถวเดียวกัน หัวใจกับเหรียญอยู่แถวล่าง */
+  #right { display: contents; }
+  #who { order: 1; flex: 1; min-width: 0; font-size: 14px; }
+  #who b { display: inline-block; max-width: 100%; overflow: hidden; font-size: 16px; text-overflow: ellipsis; vertical-align: bottom; white-space: nowrap; }
+  #gear { order: 2; align-self: stretch; min-width: 54px; border-radius: 16px; font-size: 22px; }
+  #bar { order: 3; width: 100%; justify-content: space-between; border-radius: 16px; font-size: 17px; }
+  #who, #bar, .box { box-shadow: 0 6px 18px rgba(70, 32, 11, 0.25); }
+
+  /* กล่องเนื้อหาและปุ่ม */
+  .box { padding: 18px 14px; border-radius: 24px; }
+  .box h2 { margin-bottom: 8px; color: #773414; }
+  button { min-height: 48px; border-radius: 16px; touch-action: manipulation; }
+  button:active:not(:disabled) { transform: translateY(2px); }
+  .wide { min-height: 56px; margin: 8px 0; font-size: 17px; }
+
+  /* หน้าหลัก: ปุ่มเล่นใหญ่เต็มแถว */
+  .menu { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .menu button { margin: 0; font-size: 17px; }
+  .menu .play { order: -1; grid-column: 1 / -1; font-size: 26px; }
+  #hero { margin: 1vh 0; }
+  #hero svg { height: min(300px, 40vh); }
+  #hero:has(+ .box) svg { height: min(200px, 24vh); }
+
+  /* ร้านค้าและห้องแต่งตัว: หมวดเลื่อนซ้ายขวาได้ */
+  .tabs { display: flex; gap: 8px; margin: 0 -14px; padding: 4px 14px 8px; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex-shrink: 0; min-height: 42px; margin: 0; padding: 6px 16px; background: #f6e3c5; border-bottom-color: #dcc095; color: #773414; font-size: 15px; }
+  .tab.on { border-bottom-color: #1b4d1e; color: #fff; }
+  .grid { grid-auto-rows: minmax(172px, auto); }
+  .card { border-color: #eadbc4; border-radius: 16px; }
+  .pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
+  .pager button { padding: 8px 10px; font-size: 14px; }
+}
 </style></head><body>
 <script src="trigverse-api.js"></script>
 <script>if(!isLoggedIn())location.replace(LOGIN_PAGE)</script>
@@ -263,9 +310,12 @@ function catalog(isShop){
     const pages=Math.max(1,Math.ceil(list.length/6));
     page=Math.min(Math.max(page,0),pages-1);
     list=list.slice(page*6,page*6+6);
-    nav=`<div><button ${page===0?'disabled':''} onclick="page--;catalog(${isShop})">◀ ย้อนกลับ</button> <span>หน้า ${page+1}/${pages}</span> <button ${page===pages-1?'disabled':''} onclick="page++;catalog(${isShop})">หน้าต่อไป ▶</button></div>`+(!isShop&&tab!=='char'&&s.wear[tab]?`<button onclick="use('')">ถอดออก</button> `:'');
+    nav=`<div class="pager"><button ${page===0?'disabled':''} onclick="page--;catalog(${isShop})">◀ ย้อนกลับ</button> <span>หน้า ${page+1}/${pages}</span> <button ${page===pages-1?'disabled':''} onclick="page++;catalog(${isShop})">หน้าต่อไป ▶</button></div>`+(!isShop&&tab!=='char'&&s.wear[tab]?`<button onclick="use('')">ถอดออก</button> `:'');
   }
-  show(`<div id="hero">${svg(s.char,s.wear,200)}</div><div class="box"><h2>${isShop?'ร้านค้า':'ห้องแต่งตัว'}</h2>${keys.map(k=>`<button class="tab${k===tab?' on':''}" onclick="tab='${k}';page=0;catalog(${isShop})">${CATS[k]}</button>`).join(' ')}<div class="grid">${list.join('')}</div>${nav}${back()}</div>`,!isShop);
+  show(`<div id="hero">${svg(s.char,s.wear,200)}</div><div class="box"><h2>${isShop?'ร้านค้า':'ห้องแต่งตัว'}</h2><div class="tabs">${keys.map(k=>`<button class="tab${k===tab?' on':''}" onclick="tab='${k}';page=0;catalog(${isShop})">${CATS[k]}</button>`).join(' ')}</div><div class="grid">${list.join('')}</div>${nav}${back()}</div>`,!isShop);
+  // เลื่อนแถบหมวดให้เห็นหมวดที่เลือกอยู่
+  const tabs=document.querySelector('.tabs'),on=tabs.querySelector('.on');
+  tabs.scrollLeft=on.offsetLeft-(tabs.clientWidth-on.offsetWidth)/2;
 }
 const shop=()=>{page=0;catalog(true)},dress=()=>catalog(false);
 function use(id){if(tab==='char')s.char=id;else s.wear[tab]=id;dress()}
