@@ -28,7 +28,11 @@ button:disabled{opacity:.5;cursor:default}
 p{margin:8px 0;line-height:1.6}
 
 /* ---------- บทเรียนและโจทย์ ---------- */
-.level { margin: 16px 0 6px; text-align: left; color: #773414; }
+.level { display: flex; align-items: center; justify-content: space-between; margin: 12px 0 8px; padding: 10px 14px; border-radius: 14px; color: #fff; }
+.level small { font-size: 13px; font-weight: 400; }
+.level-0 { background: #2f7d32; }
+.level-1 { background: #c77700; }
+.level-2 { background: #b3261e; }
 .chapter { display: flex; align-items: center; gap: 10px; width: 100%; margin: 6px 0; padding: 10px 12px; background: #fff; border: 2px solid #eadbc4; color: #3b2110; text-align: left; }
 .chapter b { flex: 0 0 32px; height: 32px; border-radius: 50%; background: #773414; color: #fff; line-height: 32px; text-align: center; }
 .chapter span { flex: 1; min-width: 0; line-height: 1.35; }
@@ -143,18 +147,33 @@ const shuffle = list => {
 };
 const starText = count => '⭐'.repeat(count) + '☆'.repeat(3 - count);
 
-// รายการบททั้งหมด แบ่งตามระดับ (openChapter คือชื่อฟังก์ชันที่เรียกเมื่อกดเลือกบท)
-function chapterList(openChapter) {
-  const nextIndex = CHAPTERS.findIndex(chapter => !s.stars[chapter.id]);
-  return LEVELS.map((level, levelIndex) => {
-    const items = CHAPTERS.map((chapter, index) => {
-      if (chapter.level !== levelIndex) return '';
-      const label = index === nextIndex ? '<small>แนะนำบทนี้</small>' : '';
-      return `<button class="chapter${label ? ' next' : ''}" onclick="${openChapter}(${index})">
-        <b>${index + 1}</b><span>${chapter.name}${label}</span><i>${starText(s.stars[chapter.id] || 0)}</i></button>`;
-    });
-    return `<h3 class="level">${level.name}</h3>${items.join('')}`;
-  }).join('');
+// หน้าระดับที่เปิดอยู่ (0 = ง่าย, 1 = ปานกลาง, 2 = ยาก) ค่าเริ่มต้นคือระดับของบทที่แนะนำ
+const nextChapterIndex = () => CHAPTERS.findIndex(chapter => !s.stars[chapter.id]);
+let levelPage = CHAPTERS[Math.max(0, nextChapterIndex())].level;
+
+function changeLevel(step, screen) {
+  levelPage += step;
+  screen();
+}
+
+// รายการบทของระดับที่เปิดอยู่ พร้อมปุ่มเปลี่ยนหน้า
+// openChapter คือชื่อฟังก์ชันเมื่อกดเลือกบท ส่วน screen คือชื่อฟังก์ชันของหน้านี้
+function chapterList(openChapter, screen) {
+  const recommended = nextChapterIndex();
+  const chapters = CHAPTERS.map((chapter, index) => ({ ...chapter, index })).filter(chapter => chapter.level === levelPage);
+  const passed = chapters.filter(chapter => s.stars[chapter.id]).length;
+  const items = chapters.map(({ id, name, index }) => {
+    const label = index === recommended ? '<small>แนะนำบทนี้</small>' : '';
+    return `<button class="chapter${label ? ' next' : ''}" onclick="${openChapter}(${index})">
+      <b>${index + 1}</b><span>${name}${label}</span><i>${starText(s.stars[id] || 0)}</i></button>`;
+  });
+  const isFirst = levelPage === 0;
+  const isLast = levelPage === LEVELS.length - 1;
+  return `<h3 class="level level-${levelPage}">${LEVELS[levelPage].name}<small>ผ่านแล้ว ${passed}/${chapters.length} บท</small></h3>
+    ${items.join('')}
+    <div class="pager"><button ${isFirst ? 'disabled' : ''} onclick="changeLevel(-1, ${screen})">◀ ย้อนกลับ</button>
+      <span>หน้า ${levelPage + 1}/${LEVELS.length}</span>
+      <button ${isLast ? 'disabled' : ''} onclick="changeLevel(1, ${screen})">หน้าต่อไป ▶</button></div>`;
 }
 
 function tableHtml(rows) {
@@ -243,12 +262,13 @@ function noHearts() {
 
 /* ---------- โหมดผจญภัย: เลือกบท → อ่านเนื้อหา → ทำโจทย์ ---------- */
 function adventure() {
-  show(`<div class="box"><h2>🗺️ เลือกบท</h2><p>เรียงจากง่ายไปยาก เลือกเล่นบทไหนก่อนก็ได้</p>${chapterList('openLesson')}${back('modes')}</div>`);
+  show(`<div class="box"><h2>🗺️ เลือกบท</h2><p>เลือกเล่นบทไหนก่อนก็ได้</p>${chapterList('openLesson', 'adventure')}<button onclick="modes()">🏠 เลือกโหมด</button></div>`);
   window.scrollTo(0, 0);
 }
 
 function openLesson(index) {
   const chapter = CHAPTERS[index];
+  levelPage = chapter.level; // กดกลับแล้วอยู่หน้าระดับของบทนี้
   show(`<div class="box"><h2>บทที่ ${index + 1} ${chapter.name}</h2>${lessonHtml(chapter)}
     <button class="wide play" onclick="playChapter(${index})">✏️ ทำโจทย์ ${QUESTIONS_PER_ROUND} ข้อ</button>${back('adventure')}</div>`);
   window.scrollTo(0, 0);
@@ -323,7 +343,7 @@ function boss() {
 
 /* ---------- โหมดเก็บเลือด: เลือกบทมาอ่านแล้วรับหัวใจ ---------- */
 function heal() {
-  show(`<div class="box"><h2>📖 เก็บเลือด</h2><p>เลือกบทมาอ่าน ${HEAL_SECONDS} วินาที รับ ❤️ 1 ดวง</p>${chapterList('readLesson')}${back('modes')}</div>`);
+  show(`<div class="box"><h2>📖 เก็บเลือด</h2><p>เลือกบทมาอ่าน ${HEAL_SECONDS} วินาที รับ ❤️ 1 ดวง</p>${chapterList('readLesson', 'heal')}<button onclick="modes()">🏠 เลือกโหมด</button></div>`);
   window.scrollTo(0, 0);
 }
 

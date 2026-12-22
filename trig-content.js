@@ -10,9 +10,9 @@
 
 // ระดับความยาก และเวลาต่อข้อตอนสู้บอส (วินาที)
 const LEVELS = [
-  { name: '🌱 พื้นฐาน', seconds: 20 },
+  { name: '🌱 ง่าย', seconds: 20 },
   { name: '🌿 ปานกลาง', seconds: 25 },
-  { name: '🔥 ท้าทาย', seconds: 40 }
+  { name: '🔥 ยาก', seconds: 40 }
 ];
 
 const CHAPTERS = [
